@@ -92,33 +92,6 @@
 
       <!-- Right Area: Waveform Studio & Soundboard Export -->
       <div v-if="selectedClip" class="studio-main">
-        <!-- Clip Details & Title -->
-        <div class="clip-info-bar">
-          <div class="title-input-group">
-            <label for="clip-title-input">Clip Title:</label>
-            <input
-              id="clip-title-input"
-              type="text"
-              v-model="clipTitle"
-              @input="onTitleInput"
-              @change="onTitleChange"
-              @blur="onTitleChange"
-              @keydown.enter="onTitleKeydownEnter"
-              placeholder="Give your sound a name..."
-              class="clip-title-input" />
-          </div>
-          <button
-            class="duplicate-toolbar-btn"
-            @click="duplicateClip(selectedClip.id)"
-            title="Duplicate this clip to create another sound from it">
-            <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            Duplicate Clip
-          </button>
-        </div>
-
         <!-- Waveform Studio Editor -->
         <waveform-editor
           ref="waveformEditorRef"
@@ -144,15 +117,20 @@
         <!-- Soundboard Publish Card -->
         <div class="publish-card">
           <h2 class="publish-heading">Add to Soundboard</h2>
+          <div class="publish-field">
+            <label for="clip-title-input">Clip Title:</label>
+            <input
+              id="clip-title-input"
+              type="text"
+              v-model="clipTitle"
+              @input="onTitleInput"
+              @change="onTitleChange"
+              @blur="onTitleChange"
+              @keydown.enter="onTitleKeydownEnter"
+              placeholder="Give your sound a name..."
+              class="clip-title-input" />
+          </div>
           <div class="publish-grid">
-            <div class="publish-field">
-              <label>Button Color:</label>
-              <div class="flex items-center gap-2">
-                <color-picker v-model="clipColor" :label="''" align="left" @update:model-value="onColorChange" />
-                <span class="text-xs text-zinc-400 uppercase font-mono">{{ clipColor }}</span>
-              </div>
-            </div>
-
             <div class="publish-field">
               <label for="clip-tags" @click="tagInputRef && tagInputRef.textInputRef?.focus()">Tags:</label>
               <tag-input
@@ -175,30 +153,59 @@
                 class="volume-slider cursor-pointer" />
             </div>
 
-            <div class="publish-field">
-              <label>Save Format:</label>
-              <div class="format-toggle-group">
-                <button
-                  type="button"
-                  class="format-toggle-btn"
-                  :class="{ active: exportFormat === 'mp3' }"
-                  @click="setExportFormat('mp3')">
-                  MP3
-                </button>
-                <button
-                  type="button"
-                  class="format-toggle-btn"
-                  :class="{ active: exportFormat === 'wav' }"
-                  @click="setExportFormat('wav')">
-                  WAV
-                </button>
-                <button
-                  type="button"
-                  class="format-toggle-btn"
-                  :class="{ active: exportFormat === 'ogg' }"
-                  @click="setExportFormat('ogg')">
-                  OGG
-                </button>
+            <div class="publish-format-preview-row">
+              <div class="publish-left-stack">
+                <div class="publish-field publish-field-inline">
+                  <label>Button Color:</label>
+                  <div class="flex items-center gap-2">
+                    <color-picker v-model="clipColor" :label="''" align="left" @update:model-value="onColorChange" />
+                    <span class="text-xs text-zinc-400 uppercase font-mono">{{ clipColor }}</span>
+                  </div>
+                </div>
+
+                <div class="publish-field">
+                  <label>Save Format:</label>
+                  <div class="format-toggle-group">
+                    <button
+                      type="button"
+                      class="format-toggle-btn"
+                      :class="{ active: exportFormat === 'mp3' }"
+                      @click="setExportFormat('mp3')">
+                      MP3
+                    </button>
+                    <button
+                      type="button"
+                      class="format-toggle-btn"
+                      :class="{ active: exportFormat === 'wav' }"
+                      @click="setExportFormat('wav')">
+                      WAV
+                    </button>
+                    <button
+                      type="button"
+                      class="format-toggle-btn"
+                      :class="{ active: exportFormat === 'ogg' }"
+                      @click="setExportFormat('ogg')">
+                      OGG
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="publish-field appearance-preview-col">
+                <label>Button Preview:</label>
+                <div class="sound-button-preview-wrapper">
+                  <div
+                    class="sound-button"
+                    :class="{ 'has-image': !!previewTagImageUrl }"
+                    :style="{
+                      backgroundColor: previewTagImageUrl ? 'transparent' : 'var(--button-color, #23a459)',
+                      backgroundImage: previewTagImageUrl ? `url('${previewTagImageUrl}')` : 'none',
+                    }">
+                    <span class="button-title" :style="{ color: clipColor }">
+                      {{ clipTitle || 'New Sound' }}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -216,25 +223,39 @@
                 <span>Delete clip from Pulse Back after adding</span>
               </label>
             </div>
-            <div class="publish-buttons">
-              <button
-                class="save-file-btn"
-                :disabled="isSavingFile || isPublishing"
-                @click="saveToFile"
-                :title="`Save audio file as .${exportFormat} to your computer`">
-                <svg class="w-5 h-5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                {{ isSavingFile ? 'Saving...' : `Save as .${exportFormat.toUpperCase()}` }}
-              </button>
-              <button class="publish-btn" :disabled="isPublishing || isSavingFile" @click="publishToSoundboard">
-                <svg class="w-5 h-5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                {{ isPublishing ? 'Publishing...' : 'Add to Soundboard' }}
-              </button>
+            <div class="publish-buttons-stack">
+              <div class="publish-buttons">
+                <button
+                  class="save-file-btn"
+                  :disabled="isSavingFile || isPublishing"
+                  @click="saveToFile"
+                  :title="`Save audio file as .${exportFormat} to your computer`">
+                  <svg class="w-5 h-5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  {{ isSavingFile ? 'Saving...' : `Save as .${exportFormat.toUpperCase()}` }}
+                </button>
+                <button
+                  class="duplicate-toolbar-btn"
+                  @click="duplicateClip(selectedClip.id)"
+                  title="Duplicate this clip to create another sound from it">
+                  <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  Duplicate Clip
+                </button>
+              </div>
+              <div class="publish-footer-row">
+                <button class="publish-btn" :disabled="isPublishing || isSavingFile" @click="publishToSoundboard">
+                  <svg class="w-5 h-5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  {{ isPublishing ? 'Publishing...' : 'Add to Soundboard' }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -269,6 +290,14 @@ const tagInputRef = ref<TagInputRef | null>(null)
 const waveformEditorRef = ref<InstanceType<typeof WaveformEditor> | null>(null)
 
 const selectedClip = computed(() => pulseBackStore.selectedClip)
+
+const previewTagImageUrl = computed(() => {
+  for (const tag of clipTags.value) {
+    const url = settingsStore.getTagImageUrl(tag)
+    if (url) return url
+  }
+  return undefined
+})
 
 // Editor Form State
 const clipTitle = ref('')
@@ -349,6 +378,12 @@ watch(
     clipColor.value = clip.color ?? '#3b82f6'
     includeMic.value = clip.includeMic ?? true
     includeInput.value = clip.includeInput ?? true
+    activeTrackTarget.value =
+      includeMic.value && !includeInput.value
+        ? 'mic'
+        : !includeMic.value && includeInput.value
+          ? 'input'
+          : 'both'
     appliedGainRegions.value = clip.partialGains ? [...clip.partialGains] : []
     micGainMultiplier.value = clip.micGain ?? 1.0
     inputGainMultiplier.value = clip.inputGain ?? 1.0
@@ -758,40 +793,20 @@ onUnmounted(() => {
   min-width: min-content;
 }
 
-.clip-info-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #1c1c20;
-  padding: 0.85rem 1.25rem;
-  border-radius: 10px;
-  border: 1px solid #2e2e34;
-  flex-wrap: wrap;
-  min-width: min-content;
-  gap: 0.5rem;
-}
-
-.title-input-group {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex: 1;
-}
-
-.title-input-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #a1a1aa;
-}
-
 .clip-title-input {
-  flex: 1;
+  width: 100%;
   background: #27272a;
   border: 1px solid #3f3f46;
   border-radius: 6px;
   padding: 0.45rem 0.75rem;
   color: white;
   font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.clip-title-input:focus {
+  border-color: var(--primary-color);
+  outline: none;
 }
 
 /* Publish Card */
@@ -806,6 +821,96 @@ onUnmounted(() => {
   min-width: min-content;
 }
 
+.publish-footer-row {
+  display: flex;
+  width: 100%;
+}
+
+.publish-footer-row .publish-btn {
+  width: 100%;
+}
+
+.publish-buttons .duplicate-toolbar-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0.65rem 1.25rem;
+}
+
+.publish-format-preview-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+}
+
+.publish-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.appearance-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.sound-button-preview-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.sound-button-preview-wrapper .sound-button {
+  width: 88px;
+  height: 80px;
+  overflow: hidden;
+  background-color: var(--button-color, #23a459);
+  color: var(--text-color, #ffffff);
+  border-radius: 0.313rem;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  border: none;
+  box-shadow: none;
+  cursor: default;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.sound-button-preview-wrapper .button-title {
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-wrap: pretty;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.sound-button-preview-wrapper .sound-button.has-image .button-title {
+  color: white;
+  --opacity: 0.3;
+  text-shadow:
+    0px 0px 8px rgba(0, 0, 0, var(--opacity)),
+    4px 4px 8px rgba(0, 0, 0, var(--opacity)),
+    4px -4px 8px rgba(0, 0, 0, var(--opacity)),
+    -4px 4px 8px rgba(0, 0, 0, var(--opacity)),
+    -4px -4px 8px rgba(0, 0, 0, var(--opacity));
+}
+
 .publish-heading {
   font-size: 1rem;
   font-weight: 700;
@@ -814,9 +919,15 @@ onUnmounted(() => {
 }
 
 .publish-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+}
+
+.publish-grid > .publish-field {
+  flex: 1 1 180px;
+  min-width: 160px;
 }
 
 .publish-field {
@@ -825,10 +936,21 @@ onUnmounted(() => {
   gap: 0.4rem;
 }
 
+.publish-field-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.publish-field-inline label {
+  white-space: nowrap;
+}
+
 .publish-field label {
   font-size: 0.8rem;
   font-weight: 600;
   color: #a1a1aa;
+  text-align: left;
 }
 
 .color-picker-input {
@@ -890,11 +1012,20 @@ onUnmounted(() => {
 .publish-actions {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   border-top: 1px solid #27272a;
   padding-top: 1rem;
   flex-wrap: wrap;
+}
+
+.publish-buttons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 .publish-options {
@@ -928,11 +1059,15 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .save-file-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  white-space: nowrap;
   padding: 0.65rem 1.25rem;
   background: #27272a;
   color: #e4e4e7;
@@ -967,6 +1102,9 @@ onUnmounted(() => {
 .publish-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  white-space: nowrap;
   padding: 0.65rem 1.5rem;
   background: var(--primary-color);
   color: white;

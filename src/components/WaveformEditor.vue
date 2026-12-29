@@ -84,7 +84,7 @@
                 type="button"
                 class="segment-btn"
                 :class="{ active: activeTrackTarget === 'both' }"
-                title="Select both tracks"
+                title="Select and hear both tracks"
                 @click="activeTrackTarget = 'both'">
                 Both
               </button>
@@ -93,7 +93,7 @@
                 type="button"
                 class="segment-btn mic-segment"
                 :class="{ active: activeTrackTarget === 'mic' }"
-                title="Select Microphone track only"
+                title="Select Microphone track only (mutes Input)"
                 @click="activeTrackTarget = 'mic'">
                 🎤 Mic
               </button>
@@ -102,7 +102,7 @@
                 type="button"
                 class="segment-btn input-segment"
                 :class="{ active: activeTrackTarget === 'input' }"
-                title="Select Input Device track only"
+                title="Select Input Device track only (mutes Mic)"
                 @click="activeTrackTarget = 'input'">
                 🔊 Input
               </button>
@@ -126,66 +126,8 @@
         </div>
       </div>
 
-      <!-- Waveform Row with Left Track Controls Gutter -->
+      <!-- Waveform Row -->
       <div class="waveform-body-row">
-        <!-- Left Track Controls Gutter (aligned with each track lane, Dual Track Mode Only) -->
-        <div
-          v-if="isDualTrackActive"
-          class="waveform-track-gutter"
-          role="toolbar"
-          aria-label="Audio track mute controls">
-          <!-- Top Track: Microphone (Channel 1) -->
-          <div class="track-gutter-slot top-slot">
-            <button
-              type="button"
-              :class="['track-icon-btn', 'menu', 'mic-icon-btn', { active: includeMic, muted: !includeMic }]"
-              @click="toggleMicTrack"
-              :title="includeMic ? 'Mute Microphone track in this clip' : 'Unmute Microphone track in this clip'"
-              :aria-label="includeMic ? 'Mute Microphone track' : 'Unmute Microphone track'">
-              <svg
-                class="w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-                <path class="mic-capsule" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                <path class="mic-cradle" d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" y1="19" x2="12" y2="23"></line>
-                <line x1="8" y1="23" x2="16" y2="23"></line>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Track Gutter Center Divider Line -->
-          <div class="track-gutter-divider"></div>
-
-          <!-- Bottom Track: Input Device (Channel 2) -->
-          <div class="track-gutter-slot bottom-slot">
-            <button
-              type="button"
-              :class="['track-icon-btn', 'menu', 'input-icon-btn', { active: includeInput, muted: !includeInput }]"
-              @click="toggleInputTrack"
-              :title="includeInput ? 'Mute Input Device track in this clip' : 'Unmute Input Device track in this clip'"
-              :aria-label="includeInput ? 'Mute Input Device track' : 'Unmute Input Device track'">
-              <svg
-                class="w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path
-                  class="speaker-sound-waves"
-                  d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-
         <!-- Waveform Loading State -->
         <div
           v-if="isLoading"
@@ -452,12 +394,12 @@ const activeTrackTarget = computed({
 })
 
 const includeMic = computed({
-  get: () => props.includeMic,
+  get: () => (isDualTrackActive.value ? activeTrackTarget.value !== 'input' : props.includeMic),
   set: (val: boolean) => emit('update:includeMic', val),
 })
 
 const includeInput = computed({
-  get: () => props.includeInput,
+  get: () => (isDualTrackActive.value ? activeTrackTarget.value !== 'mic' : props.includeInput),
   set: (val: boolean) => emit('update:includeInput', val),
 })
 
@@ -1194,8 +1136,23 @@ function trimToSelection() {
     newBuf.getChannelData(ch).set(buf.getChannelData(ch).subarray(startSample, endSample))
   }
 
+  let splitList = splitTimelineAt(ctx, timelineSegments.value, startSec)
+  splitList = splitTimelineAt(ctx, splitList, endSec)
+
+  const trimmedSegments: AudioTimelineSegment[] = []
+  let accum = 0
+  const EPSILON = 0.002
+  for (const seg of splitList) {
+    const segStart = accum
+    const segEnd = accum + seg.duration
+    if (segStart >= startSec - EPSILON && segEnd <= endSec + EPSILON) {
+      trimmedSegments.push(seg)
+    }
+    accum = segEnd
+  }
+
   cleanBaseAudioBuffer.value = newBuf
-  timelineSegments.value = createInitialSegments(newBuf)
+  timelineSegments.value = trimmedSegments.length > 0 ? trimmedSegments : createInitialSegments(newBuf)
 
   // Shift partial gain regions
   const newGainRegions: AudioGainRegion[] = []
@@ -1230,6 +1187,7 @@ function trimToSelection() {
   lastEmittedBlob = newBlob
   lastEmittedBuffer = newBuf
 
+  emit('update:segmentBoundaries', segmentBoundaries.value)
   emit('timelineChange', {
     buffer: newBuf,
     blob: newBlob,
@@ -1237,6 +1195,7 @@ function trimToSelection() {
     segments: timelineSegments.value,
     boundaries: segmentBoundaries.value,
   })
+  emit('change')
 }
 
 // Timeline Commit (for Cut, Delete, Paste, Splice)
@@ -1838,19 +1797,6 @@ function snapSelectionToCurrentClip() {
   pulseBackStore.showToast(`⚡ Snapped selection to clip (${formatSeconds(start)} ➔ ${formatSeconds(end)}) (Shift+S)`)
 }
 
-// Track Toggling (Dual Tracks)
-function toggleMicTrack() {
-  includeMic.value = !includeMic.value
-  updateTrackVolumes()
-  emit('change')
-}
-
-function toggleInputTrack() {
-  includeInput.value = !includeInput.value
-  updateTrackVolumes()
-  emit('change')
-}
-
 // Playback Implementation
 function playTrimmedOnly() {
   if (isPlaying.value) {
@@ -2390,6 +2336,8 @@ async function loadAudioData(source: AudioBuffer | Blob, savedBoundaries?: numbe
 }
 
 // Watchers
+const isSwitchingClip = ref(false)
+
 watch(
   [() => props.audioBuffer, () => props.blob, () => props.clipId],
   async ([newBuf, newBlob, newClipId], [_oldBuf, _oldBlob, oldClipId]) => {
@@ -2397,27 +2345,34 @@ watch(
     if (newClipId && oldClipId && newClipId !== oldClipId) {
       lastEmittedBlob = null
       lastEmittedBuffer = null
+      isSwitchingClip.value = true
     }
 
     // If this blob or buffer was generated internally by this editor instance, ignore the echo prop update
     if (newBlob && newBlob === lastEmittedBlob) {
+      isSwitchingClip.value = false
       return
     }
     if (newBuf && newBuf === lastEmittedBuffer) {
+      isSwitchingClip.value = false
       return
     }
 
     stopPreview()
     stopScrubSnippet()
-    if (newBlob) {
-      await loadAudioData(newBlob, props.segmentBoundaries)
-    } else if (newBuf) {
-      await loadAudioData(newBuf, props.segmentBoundaries)
-    } else {
-      cleanBaseAudioBuffer.value = null
-      effectiveAudioBuffer.value = null
-      originalAudioBuffer.value = null
-      clearPreviewUrls()
+    try {
+      if (newBlob) {
+        await loadAudioData(newBlob, props.segmentBoundaries)
+      } else if (newBuf) {
+        await loadAudioData(newBuf, props.segmentBoundaries)
+      } else {
+        cleanBaseAudioBuffer.value = null
+        effectiveAudioBuffer.value = null
+        originalAudioBuffer.value = null
+        clearPreviewUrls()
+      }
+    } finally {
+      isSwitchingClip.value = false
     }
   },
   { immediate: true }
@@ -2433,6 +2388,7 @@ watch(
 watch(
   () => [props.trimStart, props.trimEnd],
   ([newStart, newEnd]) => {
+    if (isSwitchingClip.value) return
     if (newStart !== undefined && newStart !== trimStart.value) {
       trimStart.value = newStart
     }
@@ -2451,7 +2407,19 @@ watch(trimStart, (newStart, oldStart) => {
   }
 })
 
-watch(activeTrackTarget, () => {
+watch(activeTrackTarget, val => {
+  if (isDualTrackActive.value) {
+    const newMic = val === 'both' || val === 'mic'
+    const newInput = val === 'both' || val === 'input'
+    if (props.includeMic !== newMic) {
+      emit('update:includeMic', newMic)
+    }
+    if (props.includeInput !== newInput) {
+      emit('update:includeInput', newInput)
+    }
+    nextTick(updateTrackVolumes)
+    emit('change')
+  }
   nextTick(updateSegmentIndicator)
 })
 
@@ -2522,9 +2490,7 @@ async function getTrimmedAudioBlob(
     blob = await encodeOGG(slicedSamples, sampleRate, 3)
     extension = 'ogg'
   } else {
-    if (hasDual && ch1 && includeInput.value && includeMic.value) {
-      blob = encodeWAV(ch0, sampleRate, ch1)
-    } else if (!hasDual && ch1) {
+    if (!hasDual && ch1) {
       blob = encodeWAV(ch0, sampleRate, ch1)
     } else {
       blob = encodeWAV(slicedSamples, sampleRate)
@@ -2901,249 +2867,6 @@ defineExpose({
   display: flex;
   align-items: flex-start;
   width: 100%;
-}
-
-.waveform-track-gutter {
-  display: flex;
-  flex-direction: column;
-  height: 140px;
-  width: 36px;
-  flex-shrink: 0;
-  background: #0f0f11;
-  border: 1px solid #27272a;
-  border-radius: var(--border-radius) 0 0 var(--border-radius);
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.track-gutter-slot {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.track-gutter-divider {
-  height: 1px;
-  background: rgba(255, 255, 255, 0.12);
-  width: 100%;
-  flex-shrink: 0;
-}
-
-.track-icon-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  border: 1px solid #3f3f46;
-  background: #18181b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  color: #a1a1aa;
-  position: relative;
-  overflow: hidden;
-}
-
-.track-icon-btn:hover {
-  transform: scale(1.08);
-}
-
-.track-icon-btn:active {
-  transform: scale(0.94);
-}
-
-.track-icon-btn:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.track-icon-btn > svg {
-  transition:
-    stroke 300ms ease-in-out,
-    color 300ms ease-in-out;
-}
-
-.track-icon-btn::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 24px;
-  height: 2px;
-  margin-top: -1px;
-  margin-left: -12px;
-  border-radius: 1px;
-  transform: translate(22px, -22px) rotate(135deg);
-  background: var(--text-color, #a1a1aa);
-  pointer-events: none;
-  transition:
-    transform 300ms ease-in-out,
-    background 300ms ease-in-out 300ms;
-}
-
-.track-icon-btn.muted::after {
-  background: #ef4444;
-  /* sets the color of the slash */
-  transform: translate(0, 0) rotate(135deg);
-}
-
-.mic-icon-btn.active {
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.15);
-  border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
-}
-
-.mic-icon-btn.active:hover {
-  background: rgba(56, 189, 248, 0.25);
-  border-color: #38bdf8;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-}
-
-.mic-cradle {
-  transform-box: view-box;
-  transform-origin: 12px 19px;
-}
-
-.mic-capsule {
-  transform-box: view-box;
-  transform-origin: 12px 12px;
-}
-
-.mic-icon-btn.active .mic-cradle {
-  animation: mic-cradle-release var(--mic-sound-in-duration) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-.mic-icon-btn.muted .mic-cradle {
-  animation: mic-cradle-clamp var(--mic-sound-out-duration) ease-in-out forwards;
-}
-
-.mic-icon-btn.active .mic-capsule {
-  animation: mic-capsule-rise var(--mic-sound-in-duration) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-.mic-icon-btn.muted .mic-capsule {
-  animation: mic-capsule-dip var(--mic-sound-out-duration) ease-in-out forwards;
-}
-
-@keyframes mic-cradle-clamp {
-  0% {
-    transform: scaleX(1);
-  }
-
-  100% {
-    transform: scaleX(0.7);
-  }
-}
-
-@keyframes mic-cradle-release {
-  0% {
-    transform: scaleX(0.7);
-  }
-
-  70% {
-    transform: scaleX(1.12);
-  }
-
-  100% {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes mic-capsule-dip {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-
-  100% {
-    transform: translateY(1.5px) scale(0.95);
-  }
-}
-
-@keyframes mic-capsule-rise {
-  0% {
-    transform: translateY(1.5px) scale(0.95);
-  }
-
-  70% {
-    transform: translateY(-0.8px) scale(1.02);
-  }
-
-  100% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-.input-icon-btn.active {
-  color: #34d399;
-  background: rgba(52, 211, 153, 0.15);
-  border-color: rgba(52, 211, 153, 0.5);
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
-}
-
-.input-icon-btn.active:hover {
-  background: rgba(52, 211, 153, 0.25);
-  border-color: #34d399;
-  box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
-}
-
-.speaker-sound-waves {
-  transform-box: view-box;
-  transform-origin: 11px 12px;
-}
-
-.input-icon-btn.active .speaker-sound-waves {
-  animation: speaker-waves-unmute var(--speaker-sound-in-duration) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.input-icon-btn.muted .speaker-sound-waves {
-  animation: speaker-waves-mute var(--speaker-sound-out-duration) ease-in forwards;
-}
-
-@keyframes speaker-waves-mute {
-  0% {
-    opacity: 1;
-    transform: scale(1) translateX(0);
-  }
-
-  50% {
-    opacity: 0.5;
-    transform: scale(1) translateX(5px);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(2) translateX(15px);
-  }
-}
-
-@keyframes speaker-waves-unmute {
-  0% {
-    opacity: 0;
-    transform: scale(0.1) translateX(-12px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1) translateX(0);
-  }
-}
-
-.track-icon-btn.muted {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.3);
-  opacity: 0.6;
-}
-
-.track-icon-btn.muted:hover {
-  opacity: 1;
-  background: rgba(239, 68, 68, 0.18);
-  border-color: #ef4444;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
 }
 
 .waveform-graph-main {

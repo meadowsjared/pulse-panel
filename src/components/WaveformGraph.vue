@@ -5,7 +5,6 @@
       ref="waveformWrapperRef"
       :style="wrapperStyle"
       @mousedown="onWaveformMouseDown"
-      @dblclick="onWaveformDblClick"
       @dragstart.prevent.stop>
       <canvas ref="canvasRef" class="waveform-canvas"></canvas>
 
@@ -79,8 +78,8 @@
           :style="{ left: `${startPercent}%` }"
           @mousedown.stop="onStartHandleMouseDown"
           @dblclick.stop="openTrimPopovers('start')"
-          @contextmenu.prevent.stop="openTrimPopovers('start')"
-          :title="`Start: ${formatSeconds(trimStart)} (Drag to trim, hold Shift to snap, click to edit)`">
+          @contextmenu.prevent.stop="onTrimHandleContextMenu('start', $event)"
+          :title="`Start: ${formatSeconds(trimStart)} (Drag to trim, hold Shift to snap, click to edit, right-click for options)`">
           <div
             v-if="showTrimLabels"
             class="handle-flag start-flag"
@@ -106,8 +105,8 @@
           :style="{ left: `${endPercent}%` }"
           @mousedown.stop="onEndHandleMouseDown"
           @dblclick.stop="openTrimPopovers('end')"
-          @contextmenu.prevent.stop="openTrimPopovers('end')"
-          :title="`End: ${formatSeconds(trimEnd)} (Drag to trim, hold Shift to snap, click to edit)`">
+          @contextmenu.prevent.stop="onTrimHandleContextMenu('end', $event)"
+          :title="`End: ${formatSeconds(trimEnd)} (Drag to trim, hold Shift to snap, click to edit, right-click for options)`">
           <div
             v-if="showTrimLabels"
             class="handle-flag end-flag"
@@ -231,7 +230,7 @@
       <div class="capsule-arrow" :style="capsuleArrowStyle"></div>
     </div>
 
-    <!-- Playhead Quick Actions Context Menu Popover (Right-click) -->
+    <!-- Playhead / Trim Handle Quick Actions Context Menu Popover (Right-click) -->
     <div
       v-if="activePlayheadMenu"
       class="boundary-menu-popover playhead-menu-popover"
@@ -239,39 +238,81 @@
       @mousedown.stop
       @click.stop>
       <div class="boundary-menu-header">
-        <span class="boundary-menu-title">Cursor: {{ formatSeconds(activePlayheadMenu.sec) }}</span>
+        <span class="boundary-menu-title">
+          {{
+            activePlayheadMenu.source === 'start'
+              ? 'In Point'
+              : activePlayheadMenu.source === 'end'
+                ? 'Out Point'
+                : 'Cursor'
+          }}: {{ formatSeconds(activePlayheadMenu.sec) }}
+        </span>
         <button type="button" class="boundary-menu-close" @click="closePlayheadMenu">✕</button>
       </div>
       <div class="boundary-menu-items">
-        <button type="button" class="boundary-menu-btn" @click="setInAtPlayhead(activePlayheadMenu.sec)">
-          <span class="badge in">IN</span>
-          Set In to Cursor
+        <template v-if="activePlayheadMenu.source === 'playhead'">
+          <button type="button" class="boundary-menu-btn" @click="setInAtPlayhead(activePlayheadMenu.sec)">
+            <span class="badge in">IN</span>
+            Set In to Cursor
+          </button>
+          <button type="button" class="boundary-menu-btn" @click="setOutAtPlayhead(activePlayheadMenu.sec)">
+            <span class="badge out">OUT</span>
+            Set Out to Cursor
+          </button>
+        </template>
+        <button v-else type="button" class="boundary-menu-btn" @click="setCursorAt(activePlayheadMenu.sec)">
+          <span class="btn-icon">⌖</span>
+          Set Cursor Here
         </button>
-        <button type="button" class="boundary-menu-btn" @click="setOutAtPlayhead(activePlayheadMenu.sec)">
-          <span class="badge out">OUT</span>
-          Set Out to Cursor
-        </button>
-        <div class="boundary-menu-divider"></div>
-        <button type="button" class="boundary-menu-btn" @click="splitAtPlayhead(activePlayheadMenu.sec)">
-          <span class="btn-icon">✂</span>
-          Split Clip at Cursor
-        </button>
-        <button
-          v-if="playheadNearBoundary !== null"
-          type="button"
-          class="boundary-menu-btn"
-          @click="joinAtBoundary(playheadNearBoundary)">
-          <span class="btn-icon">🔗</span>
-          Join Audio Clips at Boundary
-        </button>
+
+        <template
+          v-if="
+            (activePlayheadMenu.sec > 0.005 && activePlayheadMenu.sec < effectiveDuration - 0.005) ||
+            playheadNearBoundary !== null
+          ">
+          <div class="boundary-menu-divider"></div>
+          <button
+            v-if="activePlayheadMenu.sec > 0.005 && activePlayheadMenu.sec < effectiveDuration - 0.005"
+            type="button"
+            class="boundary-menu-btn"
+            @click="splitAtPlayhead(activePlayheadMenu.sec)">
+            <span class="btn-icon">✂</span>
+            {{ activePlayheadMenu.source === 'playhead' ? 'Split Clip at Cursor' : 'Split Clip Here' }}
+          </button>
+          <button
+            v-if="playheadNearBoundary !== null"
+            type="button"
+            class="boundary-menu-btn"
+            @click="joinAtBoundary(playheadNearBoundary)">
+            <span class="btn-icon">🔗</span>
+            Join Audio Clips at Boundary
+          </button>
+        </template>
+
         <div class="boundary-menu-divider"></div>
         <button type="button" class="boundary-menu-btn" @click="openTimeInputFromMenu(activePlayheadMenu.sec)">
           <span class="btn-icon">⌨</span>
-          Type Cursor Time...
+          {{
+            activePlayheadMenu.source === 'start'
+              ? 'Type In Time...'
+              : activePlayheadMenu.source === 'end'
+                ? 'Type Out Time...'
+                : 'Type Cursor Time...'
+          }}
         </button>
-        <button type="button" class="boundary-menu-btn" @click="togglePlayFromPlayhead(activePlayheadMenu.sec)">
+        <button
+          v-if="isPlaying || activePlayheadMenu.sec < effectiveDuration - 0.005"
+          type="button"
+          class="boundary-menu-btn"
+          @click="togglePlayFromPlayhead(activePlayheadMenu.sec)">
           <span class="btn-icon">{{ isPlaying ? '⏸' : '▶' }}</span>
-          {{ isPlaying ? 'Pause Playback' : 'Play from Cursor' }}
+          {{
+            isPlaying
+              ? 'Pause Playback'
+              : activePlayheadMenu.source === 'playhead'
+                ? 'Play from Cursor'
+                : 'Play from Here'
+          }}
         </button>
         <button
           v-if="canPaste"
@@ -279,9 +320,13 @@
           class="boundary-menu-btn"
           @click="pasteAtPlayhead(activePlayheadMenu.sec)">
           <span class="btn-icon">📋</span>
-          Paste Audio at Cursor
+          {{ activePlayheadMenu.source === 'playhead' ? 'Paste Audio at Cursor' : 'Paste Audio Here' }}
         </button>
-        <button type="button" class="boundary-menu-btn" @click="jumpCursorToIn">
+        <button
+          v-if="activePlayheadMenu.source === 'playhead'"
+          type="button"
+          class="boundary-menu-btn"
+          @click="jumpCursorToIn">
           <span class="btn-icon">⏮</span>
           Jump Cursor to In Point
         </button>
@@ -431,6 +476,8 @@ const displayCurrentTime = computed(() => {
   return props.currentTime
 })
 
+const forcedPlayheadSec = ref<number | null>(null)
+
 const isAtStartPosition = computed(() => {
   const t = displayCurrentTime.value
   return t <= 0 || (props.showTrimHandles && t <= props.trimStart)
@@ -438,13 +485,14 @@ const isAtStartPosition = computed(() => {
 
 const showPlayhead = computed(() => {
   if (!props.showPlayhead) return false
-  if (!isScrubbing.value && !props.isPlaying && isAtStartPosition.value) {
+  const isForced = forcedPlayheadSec.value !== null
+  if (!isForced && !isScrubbing.value && !props.isPlaying && isAtStartPosition.value) {
     return false
   }
   if (props.playheadOnlyWhenActive || props.playheadOnlyOnDrag) {
-    return isScrubbing.value || Boolean(props.isPlaying)
+    return isForced || isScrubbing.value || Boolean(props.isPlaying)
   }
-  return isScrubbing.value || Boolean(props.isPlaying) || !isAtStartPosition.value
+  return isForced || isScrubbing.value || Boolean(props.isPlaying) || !isAtStartPosition.value
 })
 
 const startPercent = computed(() => {
@@ -896,7 +944,7 @@ function seekToBoundary(boundarySec: number) {
 const isPlayheadPopoverOpen = ref(false)
 const playheadInputValue = ref('')
 const playheadInputRef = ref<HTMLInputElement | null>(null)
-const activePlayheadMenu = ref<{ sec: number; x: number; y: number } | null>(null)
+const activePlayheadMenu = ref<{ sec: number; x: number; y: number; source: 'playhead' | 'start' | 'end' } | null>(null)
 
 const playheadNearBoundary = computed(() => {
   if (!activePlayheadMenu.value || !props.segmentBoundaries || props.segmentBoundaries.length === 0) return null
@@ -1012,14 +1060,22 @@ function onPlayheadKeydown(e: KeyboardEvent) {
 watch(
   () => props.currentTime,
   newTime => {
+    if (forcedPlayheadSec.value !== null && Math.abs(newTime - forcedPlayheadSec.value) > 0.001) {
+      forcedPlayheadSec.value = null
+    }
     if (isPlayheadPopoverOpen.value && document.activeElement !== playheadInputRef.value) {
       playheadInputValue.value = formatSeconds(newTime)
     }
   }
 )
 
+watch([() => props.trimStart, () => props.trimEnd, () => props.audioBuffer], () => {
+  forcedPlayheadSec.value = null
+})
+
 function onPlayheadContextMenu(e: MouseEvent) {
   e.preventDefault()
+  globalActiveGraphInstanceId.value = instanceId
   closePopover()
   closeBoundaryMenu()
   closePlayheadPopover()
@@ -1028,6 +1084,22 @@ function onPlayheadContextMenu(e: MouseEvent) {
     sec,
     x: e.clientX,
     y: e.clientY,
+    source: 'playhead',
+  }
+}
+
+function onTrimHandleContextMenu(handle: 'start' | 'end', e: MouseEvent) {
+  e.preventDefault()
+  const sec = handle === 'start' ? props.trimStart : props.trimEnd
+  globalActiveGraphInstanceId.value = instanceId
+  closePopover()
+  closeBoundaryMenu()
+  closePlayheadPopover()
+  activePlayheadMenu.value = {
+    sec,
+    x: e.clientX,
+    y: e.clientY,
+    source: handle,
   }
 }
 
@@ -1070,9 +1142,25 @@ function splitAtPlayhead(sec: number) {
   closePlayheadMenu()
 }
 
-function openTimeInputFromMenu(_sec: number) {
+function setCursorAt(sec: number) {
+  forcedPlayheadSec.value = sec
+  emit('update:currentTime', sec)
+  emit('scrubStart', sec)
+  emit('scrubMove', sec)
+  emit('scrubEnd', sec)
   closePlayheadMenu()
-  openPlayheadPopover()
+}
+
+function openTimeInputFromMenu(_sec: number) {
+  const source = activePlayheadMenu.value?.source ?? 'playhead'
+  closePlayheadMenu()
+  if (source === 'start') {
+    openTrimPopovers('start')
+  } else if (source === 'end') {
+    openTrimPopovers('end')
+  } else {
+    openPlayheadPopover()
+  }
 }
 
 function togglePlayFromPlayhead(sec: number) {
@@ -1081,12 +1169,16 @@ function togglePlayFromPlayhead(sec: number) {
 }
 
 function pasteAtPlayhead(sec: number) {
+  if (activePlayheadMenu.value && activePlayheadMenu.value.source !== 'playhead') {
+    emit('update:currentTime', sec)
+  }
   emit('pasteAtCursor', sec)
   closePlayheadMenu()
 }
 
 function jumpCursorToIn() {
   const inSec = props.trimStart
+  forcedPlayheadSec.value = inSec
   emit('update:currentTime', inSec)
   emit('scrubStart', inSec)
   emit('scrubMove', inSec)
@@ -1567,9 +1659,12 @@ function onPlayheadMouseDown(e: MouseEvent) {
   if (e.button !== 0) return
   cancelPlayheadClickTimer()
 
-  // If this is part of a double-click gesture (detail >= 2), keep cursor input box closed
+  // If this is a double-click gesture (detail === 2), select the segment under the cursor
   if (e.detail >= 2) {
     closePlayheadPopover()
+    if (e.detail === 2) {
+      selectSegmentAtMouseEvent(e)
+    }
     return
   }
 
@@ -1667,7 +1762,7 @@ function onPlayheadMouseUp(e: MouseEvent) {
   }
 }
 
-function onWaveformDblClick(e: MouseEvent) {
+function selectSegmentAtMouseEvent(e: MouseEvent) {
   cancelPlayheadClickTimer()
   closePlayheadPopover()
   closePlayheadMenu()
@@ -1697,7 +1792,7 @@ function onWaveformDblClick(e: MouseEvent) {
   }
 
   const currentEnd = props.trimEnd
-  if (props.trimStart === segStart && currentEnd === segEnd) {
+  if (Math.abs(props.trimStart - segStart) < 0.005 && Math.abs(currentEnd - segEnd) < 0.005) {
     segStart = 0
     segEnd = maxDur
   }
@@ -1718,6 +1813,11 @@ function onWaveformMouseDown(e: MouseEvent) {
   closePlayheadMenu()
   closeBoundaryMenu()
   e.preventDefault()
+
+  if (e.button === 0 && e.detail === 2 && props.showTrimHandles && props.enableScrubbing && !e.shiftKey) {
+    selectSegmentAtMouseEvent(e)
+    return
+  }
 
   if (e.shiftKey && props.showTrimHandles) {
     const clickSec = getSecondsFromMouseEvent(e)
