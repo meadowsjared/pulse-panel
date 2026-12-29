@@ -29,6 +29,8 @@ export interface PulseBackClip {
   inputGain?: number
   partialGains?: AudioGainRegion[]
   segmentBoundaries?: number[]
+  soundSegments?: SoundSegment[]
+  exportFormat?: 'mp3' | 'wav' | 'ogg'
   originalBlob?: Blob
   originalDuration?: number
   originalFileName?: string
@@ -54,6 +56,8 @@ export interface PulseBackClipMetadata {
   inputGain?: number
   partialGains?: AudioGainRegion[]
   segmentBoundaries?: number[]
+  soundSegments?: SoundSegment[]
+  exportFormat?: 'mp3' | 'wav' | 'ogg'
   originalDuration?: number
   originalFileName?: string
 }
@@ -106,6 +110,15 @@ function toMetadata(clip: PulseBackClip): PulseBackClipMetadata {
     ? Array.from(toRaw(clip.segmentBoundaries)).map(b => Number(b))
     : []
 
+  const rawSoundSegments = clip.soundSegments
+    ? Array.from(toRaw(clip.soundSegments)).map(s => ({
+        id: String(s.id || crypto.randomUUID()),
+        label: s.label !== undefined ? String(s.label) : undefined,
+        start: Number(s.start || 0),
+        end: Number(s.end || 0),
+      }))
+    : undefined
+
   return {
     id: clip.id,
     title: clip.title,
@@ -125,6 +138,8 @@ function toMetadata(clip: PulseBackClip): PulseBackClipMetadata {
     inputGain: clip.inputGain,
     partialGains: rawPartialGains,
     segmentBoundaries: rawSegmentBoundaries,
+    ...(rawSoundSegments && rawSoundSegments.length > 0 ? { soundSegments: rawSoundSegments } : {}),
+    ...(clip.exportFormat ? { exportFormat: clip.exportFormat } : {}),
     originalDuration: clip.originalDuration ?? clip.duration,
     originalFileName: clip.originalFileName ?? clip.fileName,
   }
@@ -313,6 +328,19 @@ export const usePulseBackStore = defineStore('pulseBack', {
                 segmentBoundaries:
                   raw.segmentBoundaries && Array.isArray(raw.segmentBoundaries)
                     ? Array.from(toRaw(raw.segmentBoundaries)).map(Number)
+                    : undefined,
+                soundSegments:
+                  raw.soundSegments && Array.isArray(raw.soundSegments)
+                    ? Array.from(toRaw(raw.soundSegments)).map(s => ({
+                        id: String(s.id || crypto.randomUUID()),
+                        label: s.label !== undefined ? String(s.label) : undefined,
+                        start: Number(s.start || 0),
+                        end: Number(s.end || 0),
+                      }))
+                    : undefined,
+                exportFormat:
+                  raw.exportFormat === 'mp3' || raw.exportFormat === 'wav' || raw.exportFormat === 'ogg'
+                    ? raw.exportFormat
                     : undefined,
                 originalBlob: origBlob,
                 originalDuration: origDuration,
@@ -704,6 +732,13 @@ export const usePulseBackStore = defineStore('pulseBack', {
             }))
           : [],
         segmentBoundaries: clip.segmentBoundaries ? [...toRaw(clip.segmentBoundaries)] : [],
+        soundSegments: clip.soundSegments
+          ? toRaw(clip.soundSegments).map(s => ({
+              ...s,
+              id: crypto.randomUUID(),
+            }))
+          : undefined,
+        exportFormat: clip.exportFormat,
         originalBlob: newOrigBlob,
         originalDuration: origDuration,
         originalFileName: newOrigFileName,
@@ -752,7 +787,17 @@ export const usePulseBackStore = defineStore('pulseBack', {
       if (!clip) return
 
       let soundSegments = soundMetadata.soundSegments
-      if (
+      if ((!soundSegments || soundSegments.length === 0) && clip.soundSegments && clip.soundSegments.length > 0) {
+        const startSec = Math.max(0, clip.trimStart || 0)
+        soundSegments = toRaw(clip.soundSegments)
+          .map(s => ({
+            id: s.id || crypto.randomUUID(),
+            ...(s.label ? { label: s.label } : {}),
+            start: Math.max(0, Math.round((s.start - startSec) * 100) / 100),
+            end: Math.min(trimmedDuration, Math.round((s.end - startSec) * 100) / 100),
+          }))
+          .filter(s => s.end - s.start > 0.05)
+      } else if (
         (!soundSegments || soundSegments.length === 0) &&
         clip.segmentBoundaries &&
         clip.segmentBoundaries.length > 0
@@ -811,6 +856,97 @@ export const usePulseBackStore = defineStore('pulseBack', {
       if (options.navigateToSoundboard) {
         Router.push('/soundboard')
       }
+    },
+
+    async importSoundAsClip(sound: Sound, audioBlob: Blob, duration: number): Promise<PulseBackClip> {
+      const settingsStore = useSettingsStore()
+      const newId = crypto.randomUUID()
+      const now = Date.now()
+      const title = sound.title?.trim() || 'Imported Sound'
+
+      let fileName = `${newId}.wav`
+      let audioUrl = URL.createObjectURL(audioBlob)
+
+      const electron = window.electron
+      if (electron?.saveClipFile) {
+        try {
+          const extMatch = (sound.audioKey || '').match(/\.(mp3|wav|ogg|m4a|webm)$/i)
+          const extension = extMatch ? `.${extMatch[1].toLowerCase()}` : '.mp3'
+          const buffer = await audioBlob.arrayBuffer()
+          const res = await electron.saveClipFile({
+            preferredName: title,
+            extension,
+            buffer,
+          })
+          if (res?.fileName) {
+            fileName = res.fileName
+            audioUrl = res.relativeUrl
+          }
+        } catch (e) {
+          console.warn('[PulseBack] Failed to save imported sound clip file on disk:', e)
+        }
+      }
+
+      const defaultVol =
+        typeof settingsStore.defaultVolume === 'number' && !Number.isNaN(settingsStore.defaultVolume)
+          ? Math.round(settingsStore.defaultVolume * 100)
+          : 100
+      const volume = sound.volume !== undefined ? Math.round(sound.volume * 100) : defaultVol
+
+      const importedSegments: SoundSegment[] | undefined =
+        sound.soundSegments && sound.soundSegments.length > 0
+          ? toRaw(sound.soundSegments).map(s => ({
+              id: s.id || crypto.randomUUID(),
+              ...(s.label ? { label: s.label } : {}),
+              start: Number(s.start || 0),
+              end: Number(s.end || duration),
+            }))
+          : undefined
+
+      const extMatch = (sound.audioKey || sound.audioUrl || '').match(/\.(mp3|wav|ogg)$/i)
+      const detectedExt = extMatch ? extMatch[1].toLowerCase() : 'mp3'
+      const importedFormat: 'mp3' | 'wav' | 'ogg' =
+        detectedExt === 'wav' ? 'wav' : detectedExt === 'ogg' ? 'ogg' : 'mp3'
+
+      const newClip: PulseBackClip = {
+        id: newId,
+        title,
+        duration,
+        blob: audioBlob,
+        fileName,
+        audioUrl,
+        createdAt: now,
+        hasDualTracks: false,
+        tags: sound.tags ? [...toRaw(sound.tags)] : [],
+        trimStart: 0,
+        trimEnd: duration,
+        currentTime: 0,
+        volume,
+        color: sound.color || '#ffffff',
+        includeMic: true,
+        includeInput: true,
+        micGain: 1.0,
+        inputGain: 1.0,
+        partialGains: [],
+        segmentBoundaries: [],
+        ...(importedSegments ? { soundSegments: importedSegments } : {}),
+        exportFormat: importedFormat,
+        originalBlob: audioBlob,
+        originalDuration: duration,
+        originalFileName: fileName,
+        originalAudioUrl: audioUrl,
+      }
+
+      this.clips.unshift(newClip)
+      this.selectedClipId = newClip.id
+      try {
+        localStorage.setItem('pulse_back_selected_clip_id', newClip.id)
+      } catch {}
+
+      await persistClipsMetadata(this.clips)
+      this.showToast(`Loaded "${title}" into Pulse Back Studio`)
+      Router.push('/pulse-back')
+      return newClip
     },
 
     showToast(message: string, optionsOrFilePath?: string | ToastOptions): void {

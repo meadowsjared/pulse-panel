@@ -111,8 +111,86 @@
           v-model:applied-gain-regions="appliedGainRegions"
           v-model:segment-boundaries="segmentBoundaries"
           :volume="clipVolume"
+          @update:audio-buffer="val => (editorAudioBuffer = val)"
           @timeline-change="onTimelineChange"
           @change="saveCurrentClipState" />
+
+        <!-- Sound Segments Card -->
+        <div class="segments-card">
+          <div class="segments-header-row">
+            <h2 class="publish-heading">Sound Segments ({{ clipSoundSegments.length }})</h2>
+            <button type="button" class="add-segment-btn" @click="addClipSegment">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add Segment</span>
+            </button>
+          </div>
+
+          <div v-if="clipSoundSegments.length > 0" class="segments-list">
+            <div
+              v-for="(segment, index) in clipSoundSegments"
+              :key="`clip-segment-${segment.id}`"
+              :class="['segment-card', { dragging: draggedSegmentId === segment.id }]"
+              draggable="true"
+              @dragstart="onSegmentDragStart(segment)"
+              @dragenter.prevent="onSegmentDragOver(segment)"
+              @dragend="onSegmentDragEnd">
+              <div class="segment-top-row">
+                <span class="segment-index">{{ index + 1 }}</span>
+                <input
+                  v-model="segment.label"
+                  @change="onSegmentsChange"
+                  @blur="onSegmentsChange"
+                  placeholder="Segment label (optional)"
+                  class="segment-label-input" />
+                <button
+                  type="button"
+                  class="segment-remove-btn"
+                  @click="removeClipSegment(segment)"
+                  title="Remove segment">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="segment-bottom-row">
+                <button
+                  type="button"
+                  :class="[
+                    'segment-play-btn',
+                    { playing: activePlayingSegmentId === segment.id && Boolean(waveformEditorRef?.isPlaying) },
+                  ]"
+                  @click="playClipSegment(segment)"
+                  title="Preview segment">
+                  <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                </button>
+                <div class="flex-1 min-w-0">
+                  <waveform-graph
+                    :audio-buffer="editorAudioBuffer"
+                    :duration="selectedClip.duration || 1"
+                    :height="36"
+                    :show-trim-handles="true"
+                    :show-trim-labels="false"
+                    :show-time-ticks="false"
+                    :show-playhead="true"
+                    :playhead-only-when-active="true"
+                    :is-playing="activePlayingSegmentId === segment.id && Boolean(waveformEditorRef?.isPlaying)"
+                    :current-time="currentTime"
+                    :enable-scrubbing="false"
+                    :trim-start="segment.start"
+                    :trim-end="segment.end"
+                    @update:trim-start="val => onSegmentTrimStart(segment, val)"
+                    @update:trim-end="val => onSegmentTrimEnd(segment, val)"
+                    @trim-end-change="onSegmentsChange" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- Soundboard Publish Card -->
         <div class="publish-card">
@@ -270,13 +348,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, shallowRef, computed, watch, onUnmounted } from 'vue'
 import { usePulseBackStore, PulseBackClip } from '../store/pulseBack'
 import { useSettingsStore } from '../store/settings'
 import { TagInputRef } from './BaseComponents/TagInputTypes'
 import WaveformEditor from './WaveformEditor.vue'
+import WaveformGraph from './WaveformGraph.vue'
 import { AudioGainRegion } from '../utils/audioGain'
 import { AudioTimelineSegment } from '../utils/audioSegments'
+import { SoundSegment } from '../@types/sound'
 
 const pulseBackStore = usePulseBackStore()
 const settingsStore = useSettingsStore()
@@ -316,11 +396,19 @@ function onDeleteAfterPublishChange() {
   } catch {}
 }
 
-const savedFormat = localStorage.getItem('pulse_back_export_format')
-const exportFormat = ref<'mp3' | 'wav' | 'ogg'>(savedFormat === 'wav' || savedFormat === 'ogg' ? savedFormat : 'mp3')
+function getDefaultExportFormat(): 'mp3' | 'wav' | 'ogg' {
+  const saved = localStorage.getItem('pulse_back_export_format')
+  return saved === 'wav' || saved === 'ogg' ? saved : 'mp3'
+}
+
+const exportFormat = ref<'mp3' | 'wav' | 'ogg'>(getDefaultExportFormat())
 
 function setExportFormat(format: 'mp3' | 'wav' | 'ogg') {
   exportFormat.value = format
+  if (selectedClip.value) {
+    selectedClip.value.exportFormat = format
+    saveCurrentClipState()
+  }
   try {
     localStorage.setItem('pulse_back_export_format', format)
   } catch {}
@@ -339,6 +427,10 @@ const micGainMultiplier = ref(1.0)
 const inputGainMultiplier = ref(1.0)
 const appliedGainRegions = ref<AudioGainRegion[]>([])
 const segmentBoundaries = ref<number[]>([])
+const clipSoundSegments = ref<SoundSegment[]>([])
+const editorAudioBuffer = shallowRef<AudioBuffer | null>(null)
+const draggedSegmentId = ref<string | null>(null)
+const activePlayingSegmentId = ref<string | null>(null)
 
 watch(
   () => selectedClip.value?.id,
@@ -361,6 +453,8 @@ watch(
           inputGain: inputGainMultiplier.value,
           partialGains: appliedGainRegions.value ? [...appliedGainRegions.value] : [],
           segmentBoundaries: segmentBoundaries.value ? [...segmentBoundaries.value] : [],
+          soundSegments: clipSoundSegments.value.map(s => ({ ...s })),
+          exportFormat: exportFormat.value,
         })
       }
     }
@@ -388,6 +482,8 @@ watch(
     micGainMultiplier.value = clip.micGain ?? 1.0
     inputGainMultiplier.value = clip.inputGain ?? 1.0
     segmentBoundaries.value = clip.segmentBoundaries ? [...clip.segmentBoundaries] : []
+    clipSoundSegments.value = clip.soundSegments ? clip.soundSegments.map(s => ({ ...s })) : []
+    exportFormat.value = clip.exportFormat ?? getDefaultExportFormat()
 
     if (!clip.originalBlob && clip.blob) {
       clip.originalBlob = clip.blob
@@ -422,6 +518,8 @@ function saveCurrentClipState(options?: { includeBlob?: boolean }) {
     inputGain: inputGainMultiplier.value,
     partialGains: appliedGainRegions.value ? [...appliedGainRegions.value] : [],
     segmentBoundaries: segmentBoundaries.value ? [...segmentBoundaries.value] : [],
+    soundSegments: clipSoundSegments.value.map(s => ({ ...s })),
+    exportFormat: exportFormat.value,
     originalDuration: selectedClip.value.originalDuration,
     originalFileName: selectedClip.value.originalFileName,
   }
@@ -437,6 +535,7 @@ function onTimelineChange(payload: {
   duration: number
   segments: AudioTimelineSegment[]
   boundaries: number[]
+  editAction?: { type: 'delete' | 'trim' | 'paste'; startSec: number; endSec: number; timeDelta?: number }
 }) {
   if (!selectedClip.value) return
   selectedClip.value.duration = payload.duration
@@ -451,7 +550,133 @@ function onTimelineChange(payload: {
   selectedClip.value.trimEnd = trimEnd.value
   selectedClip.value.currentTime = currentTime.value
   selectedClip.value.segmentBoundaries = payload.boundaries ? [...payload.boundaries] : []
+
+  if (payload.editAction && clipSoundSegments.value.length > 0) {
+    const action = payload.editAction
+    const newDur = payload.duration
+    if (action.type === 'delete') {
+      const cutDur = action.endSec - action.startSec
+      clipSoundSegments.value = clipSoundSegments.value
+        .map(seg => {
+          if (seg.end <= action.startSec) return seg
+          if (seg.start >= action.endSec) {
+            return {
+              ...seg,
+              start: Math.max(0, Math.round((seg.start - cutDur) * 100) / 100),
+              end: Math.max(0, Math.round((seg.end - cutDur) * 100) / 100),
+            }
+          }
+          const newStart = seg.start <= action.startSec ? seg.start : action.startSec
+          const newEnd = seg.end >= action.endSec ? seg.end - cutDur : action.startSec
+          return {
+            ...seg,
+            start: Math.max(0, Math.round(newStart * 100) / 100),
+            end: Math.min(newDur, Math.round(newEnd * 100) / 100),
+          }
+        })
+        .filter(seg => seg.end - seg.start > 0.05)
+    } else if (action.type === 'trim') {
+      clipSoundSegments.value = clipSoundSegments.value
+        .map(seg => ({
+          ...seg,
+          start: Math.max(0, Math.round((seg.start - action.startSec) * 100) / 100),
+          end: Math.min(newDur, Math.round((seg.end - action.startSec) * 100) / 100),
+        }))
+        .filter(seg => seg.end - seg.start > 0.05)
+    } else if (action.type === 'paste') {
+      const delta = action.timeDelta ?? 0
+      if (delta !== 0) {
+        clipSoundSegments.value = clipSoundSegments.value
+          .map(seg => {
+            if (seg.end <= action.startSec) return seg
+            if (seg.start >= action.endSec) {
+              return {
+                ...seg,
+                start: Math.max(0, Math.round((seg.start + delta) * 100) / 100),
+                end: Math.min(newDur, Math.round((seg.end + delta) * 100) / 100),
+              }
+            }
+            return {
+              ...seg,
+              end: Math.min(newDur, Math.max(seg.start, Math.round((seg.end + delta) * 100) / 100)),
+            }
+          })
+          .filter(seg => seg.end - seg.start > 0.05)
+      }
+    }
+  }
+
   saveCurrentClipState({ includeBlob: true })
+}
+
+function addClipSegment() {
+  if (!selectedClip.value) return
+  const dur = selectedClip.value.duration || 1
+  const hasSelection = trimEnd.value > trimStart.value + 0.05 && (trimStart.value > 0.05 || trimEnd.value < dur - 0.05)
+  const start = hasSelection ? Math.round(trimStart.value * 100) / 100 : 0
+  const end = hasSelection ? Math.round(trimEnd.value * 100) / 100 : Math.round(dur * 100) / 100
+  clipSoundSegments.value.push({
+    id: crypto.randomUUID(),
+    start,
+    end,
+  })
+  saveCurrentClipState()
+}
+
+function removeClipSegment(segment: SoundSegment) {
+  clipSoundSegments.value = clipSoundSegments.value.filter(s => s.id !== segment.id)
+  saveCurrentClipState()
+}
+
+function onSegmentTrimStart(segment: SoundSegment, val: number) {
+  segment.start = Math.round(val * 100) / 100
+  if (segment.start > segment.end) segment.end = segment.start
+}
+
+function onSegmentTrimEnd(segment: SoundSegment, val: number) {
+  segment.end = Math.round(val * 100) / 100
+  if (segment.end < segment.start) segment.start = segment.end
+}
+
+function onSegmentsChange() {
+  saveCurrentClipState()
+}
+
+function playClipSegment(segment: SoundSegment) {
+  if (activePlayingSegmentId.value === segment.id && waveformEditorRef.value?.isPlaying) {
+    waveformEditorRef.value.stopPreview()
+    activePlayingSegmentId.value = null
+    return
+  }
+  activePlayingSegmentId.value = segment.id
+  waveformEditorRef.value?.playRange?.(segment.start, segment.end)
+}
+
+watch(
+  () => waveformEditorRef.value?.isPlaying,
+  playing => {
+    if (!playing) {
+      activePlayingSegmentId.value = null
+    }
+  }
+)
+
+function onSegmentDragStart(segment: SoundSegment) {
+  draggedSegmentId.value = segment.id
+}
+
+function onSegmentDragOver(target: SoundSegment) {
+  if (!draggedSegmentId.value || draggedSegmentId.value === target.id) return
+  const fromIdx = clipSoundSegments.value.findIndex(s => s.id === draggedSegmentId.value)
+  const toIdx = clipSoundSegments.value.findIndex(s => s.id === target.id)
+  if (fromIdx === -1 || toIdx === -1) return
+  const [moved] = clipSoundSegments.value.splice(fromIdx, 1)
+  clipSoundSegments.value.splice(toIdx, 0, moved)
+}
+
+function onSegmentDragEnd() {
+  draggedSegmentId.value = null
+  saveCurrentClipState()
 }
 
 function selectClip(clip: PulseBackClip) {
@@ -519,6 +744,19 @@ async function publishToSoundboard() {
     const trimmed = await waveformEditorRef.value.getTrimmedAudioBlob(format)
     if (!trimmed) return
 
+    const startSec = Math.max(0, trimStart.value)
+    const explicitSegments =
+      clipSoundSegments.value.length > 0
+        ? clipSoundSegments.value
+            .map(s => ({
+              id: s.id || crypto.randomUUID(),
+              ...(s.label ? { label: s.label } : {}),
+              start: Math.max(0, Math.round((s.start - startSec) * 100) / 100),
+              end: Math.min(trimmed.duration, Math.round((s.end - startSec) * 100) / 100),
+            }))
+            .filter(s => s.end - s.start > 0.05)
+        : undefined
+
     await pulseBackStore.publishToSoundboard(
       selectedClip.value.id,
       trimmed.blob,
@@ -528,7 +766,7 @@ async function publishToSoundboard() {
         tags: clipTags.value ? [...clipTags.value] : [],
         color: clipColor.value,
         volume: clipVolume.value,
-        soundSegments: trimmed.segments,
+        soundSegments: explicitSegments && explicitSegments.length > 0 ? explicitSegments : trimmed.segments,
       },
       {
         deleteAfterPublish: deleteAfterPublish.value,
@@ -1139,5 +1377,148 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Sound Segments Card */
+.segments-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.segments-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.add-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px dashed #3f3f46;
+  background: #27272a;
+  color: #d4d4d8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.add-segment-btn:hover {
+  border-color: #71717a;
+  color: white;
+  background: #3f3f46;
+}
+
+.segments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.segment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(63, 63, 70, 0.7);
+  background: rgba(24, 24, 27, 0.8);
+  cursor: grab;
+}
+
+.segment-card.dragging {
+  opacity: 0.5;
+}
+
+.segment-top-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.segment-index {
+  font-size: 0.75rem;
+  font-family: monospace;
+  font-weight: 700;
+  color: #71717a;
+  width: 1rem;
+  text-align: center;
+  user-select: none;
+}
+
+.segment-label-input {
+  flex: 1;
+  min-width: 0;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 5px;
+  padding: 0.2rem 0.5rem;
+  color: white;
+  font-size: 0.78rem;
+}
+
+.segment-remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: #a1a1aa;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.segment-remove-btn svg {
+  flex-shrink: 0;
+}
+
+.segment-remove-btn:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.segment-bottom-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.segment-play-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #3f3f46;
+  background: #27272a;
+  color: #e4e4e7;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.segment-play-btn svg {
+  flex-shrink: 0;
+}
+
+.segment-play-btn:hover,
+.segment-play-btn.playing {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
 }
 </style>

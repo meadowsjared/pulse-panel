@@ -1367,9 +1367,9 @@ function renderWaveformBars(
   }
 }
 
-function getResolvedThemeColor(varName: string): string {
-  if (typeof window === 'undefined') return ''
-  const el = waveformWrapperRef.value || document.documentElement
+function getResolvedThemeColor(varName: string, fallback = '#34d399'): string {
+  if (typeof window === 'undefined') return fallback
+  const el = waveformWrapperRef.value?.isConnected ? waveformWrapperRef.value : document.documentElement
 
   // Resolve any nested var() or relative color expressions (oklch, color-mix) via computed style
   const dummy = document.createElement('span')
@@ -1379,7 +1379,7 @@ function getResolvedThemeColor(varName: string): string {
   dummy.remove()
 
   if (!resolved) {
-    console.error(`[WaveformGraph] Missing or invalid CSS variable: ${varName}`)
+    return fallback
   }
 
   return resolved
@@ -1388,7 +1388,7 @@ function getResolvedThemeColor(varName: string): string {
 function drawWaveform() {
   const canvas = canvasRef.value
   const buffer = props.audioBuffer
-  if (!canvas || !buffer) return
+  if (!canvas || !buffer || !canvas.isConnected) return
 
   if (cachedWidth <= 0 || cachedHeight <= 0) {
     return
@@ -1444,10 +1444,10 @@ function drawWaveform() {
     ]
   }
 
-  const primaryGreen = getResolvedThemeColor('--primary-color-gradient-light')
-  const primaryGreenDark = getResolvedThemeColor('--primary-color-gradient-dark')
-  const primaryBlue = getResolvedThemeColor('--primary-color-blue-gradient-light')
-  const primaryBlueDark = getResolvedThemeColor('--primary-color-blue-gradient-dark')
+  const primaryGreen = getResolvedThemeColor('--primary-color-gradient-light', '#34d399')
+  const primaryGreenDark = getResolvedThemeColor('--primary-color-gradient-dark', '#059669')
+  const primaryBlue = getResolvedThemeColor('--primary-color-blue-gradient-light', '#38bdf8')
+  const primaryBlueDark = getResolvedThemeColor('--primary-color-blue-gradient-dark', '#0284c7')
   const themeKey = `${primaryBlue}_${primaryBlueDark}_${primaryGreen}_${primaryGreenDark}`
   const themeColors: { blue: [string, string]; green: [string, string] } = {
     blue: [primaryBlue, primaryBlueDark],

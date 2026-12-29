@@ -358,6 +358,7 @@ const emit = defineEmits<{
       duration: number
       segments: AudioTimelineSegment[]
       boundaries: number[]
+      editAction?: { type: 'delete' | 'trim' | 'paste'; startSec: number; endSec: number; timeDelta?: number }
     }
   ): void
   (e: 'change'): void
@@ -1194,6 +1195,7 @@ function trimToSelection() {
     duration: newDuration,
     segments: timelineSegments.value,
     boundaries: segmentBoundaries.value,
+    editAction: { type: 'trim', startSec, endSec },
   })
   emit('change')
 }
@@ -1203,7 +1205,8 @@ async function commitTimelineChange(
   newSegments: AudioTimelineSegment[],
   newTrimStart?: number,
   newTrimEnd?: number,
-  newCurrentTime?: number
+  newCurrentTime?: number,
+  editAction?: { type: 'delete' | 'trim' | 'paste'; startSec: number; endSec: number; timeDelta?: number }
 ) {
   stopPreview()
   stopScrubSnippet()
@@ -1247,6 +1250,7 @@ async function commitTimelineChange(
     duration: dur,
     segments: timelineSegments.value,
     boundaries: segmentBoundaries.value,
+    editAction,
   })
   emit('change')
 }
@@ -1319,7 +1323,7 @@ function onCutAudio() {
       return r
     })
 
-  commitTimelineChange(newSegments, 0, undefined, startSec)
+  commitTimelineChange(newSegments, 0, undefined, startSec, { type: 'delete', startSec, endSec })
   pulseBackStore.showToast(`Cut ${cutDuration.toFixed(2)}s to clipboard`)
 }
 
@@ -1354,7 +1358,7 @@ function onDeleteAudio() {
       return r
     })
 
-  commitTimelineChange(newSegments, 0, undefined, startSec)
+  commitTimelineChange(newSegments, 0, undefined, startSec, { type: 'delete', startSec, endSec })
   pulseBackStore.showToast(`Deleted ${deleteDuration.toFixed(2)}s from timeline`)
 }
 
@@ -1442,7 +1446,12 @@ function onPasteAudio() {
   }
 
   const newPos = insertAtSec + pasteBuf.duration
-  commitTimelineChange(newSegments, 0, undefined, newPos)
+  commitTimelineChange(newSegments, 0, undefined, newPos, {
+    type: 'paste',
+    startSec: insertAtSec,
+    endSec: replaceEndSec ?? insertAtSec,
+    timeDelta,
+  })
 
   const numSegs = pasteSegs?.length || 1
   const segsLabel = numSegs > 1 ? ` (${numSegs} segments)` : ''
@@ -2551,6 +2560,8 @@ defineExpose({
   resetSelectionToExtents,
   stopPreview,
   togglePlayPreview,
+  playRange: startPlayback,
+  isPlaying: computed(() => isPlaying.value),
   jumpCursorToBoundary,
   jumpCursorToExtremity,
   jumpCursorToTrimHandle,

@@ -384,6 +384,15 @@
           <span v-if="soundSegments.length > 0" class="text-xs opacity-75 ml-0.5">▾</span>
         </button>
       </div>
+      <button
+        :disabled="!hasAudio || isImportingToStudio"
+        @click="editSoundInStudio"
+        type="button"
+        class="light menu flex items-center justify-center gap-1.5 w-full"
+        :title="hasAudio ? 'Copy this sound to Pulse Back Studio for editing' : 'No audio file loaded'">
+        <inline-svg class="w-4 h-4" :src="EditIcon" />
+        <span>{{ isImportingToStudio ? 'Opening...' : 'Edit Sound' }}</span>
+      </button>
       <button @click="emit('deleteSound', modelValue)" class="light menu center danger">DELETE</button>
     </div>
   </div>
@@ -398,6 +407,7 @@ import { useSettingsStore } from '../store/settings'
 import { computed, ref, shallowRef, watch, onMounted, onUnmounted } from 'vue'
 import PlayIcon from '../assets/images/play.svg'
 import DownloadIcon from '../assets/images/download.svg'
+import EditIcon from '../assets/images/edit.svg'
 import { useSoundStore } from '../store/sound'
 import { usePulseBackStore } from '../store/pulseBack'
 import { encodeMP3 } from '../services/pulseBackBuffer'
@@ -424,6 +434,32 @@ const pulseBackStore = usePulseBackStore()
 const isExporting = ref(false)
 const showExportMenu = ref(false)
 const exportMenuRef = ref<HTMLElement | null>(null)
+const isImportingToStudio = ref(false)
+
+async function editSoundInStudio() {
+  if (!hasAudio.value || isImportingToStudio.value) return
+  isImportingToStudio.value = true
+  try {
+    let url = props.modelValue.audioUrl
+    if (!url && props.modelValue.audioKey) {
+      url = (await settingsStore.getFile(props.modelValue.audioKey)) ?? undefined
+    }
+    if (!url) {
+      pulseBackStore.showToast('Audio file not found for this sound')
+      return
+    }
+    const response = await fetch(url)
+    const blob = await response.blob()
+    const dur = duration.value || audioBuffer.value?.duration || (await settingsStore.getAudioDuration(url)) || 0
+    await pulseBackStore.importSoundAsClip(props.modelValue, blob, dur)
+    emit('close')
+  } catch (err) {
+    console.error('Failed to open sound in Pulse Back Studio:', err)
+    pulseBackStore.showToast('Failed to open sound in Pulse Back Studio')
+  } finally {
+    isImportingToStudio.value = false
+  }
+}
 
 const hasAudio = computed(() => !!(props.modelValue.audioUrl || props.modelValue.audioKey))
 const soundSegments = computed(() => props.modelValue.soundSegments || [])
