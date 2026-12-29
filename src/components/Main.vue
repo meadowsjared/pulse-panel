@@ -33,7 +33,7 @@
           @keyup.space.enter="activateRouterLink(1, false)"
           @keypress.space.prevent="navigateTo('/pulse-back')"
           to="/pulse-back"
-          title="Pulse Back"
+          title="Pulse Back Studio"
           :class="['menu', { keyActive: routerLinkActive[1] }]">
           <inline-svg :src="PulseBackIcon" />Pulse Back
         </router-link>
