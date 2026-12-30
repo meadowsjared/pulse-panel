@@ -1,25 +1,7 @@
 <template>
   <div class="clip-panel-root">
     <div class="clip-panel-body">
-      <!-- Section 1: Audio Waveform & Studio Trimmer -->
-      <WaveformEditor
-        ref="waveformEditorRef"
-        :audio-buffer="props.audioBuffer"
-        :duration="props.audioDuration || props.videoTotalDuration || 0"
-        v-model:trim-start="startTime"
-        v-model:trim-end="endTime"
-        v-model:current-time="currentTime"
-        v-model:gain="gainMultiplier"
-        v-model:applied-gain-regions="appliedGainRegions"
-        title="Audio Waveform Trimmer"
-        :is-loading="props.isLoadingAudio"
-        :load-progress="props.audioLoadProgress"
-        :load-status="props.audioLoadStatus"
-        :load-error="props.audioLoadError"
-        :enable-dual-tracks="false"
-        @retry="$emit('retryAudio')" />
-
-      <!-- Section 2: Media Preview (Left) + Details (Right) -->
+      <!-- Section 1: Media Preview (Left) + Details (Right) -->
       <div class="modal-top-grid">
         <!-- Left Column: Thumbnail & Frame Capture -->
         <div class="modal-col-left">
@@ -33,35 +15,48 @@
             <div class="thumbnail-badge" v-if="videoDurationFormatted">
               {{ videoDurationFormatted }}
             </div>
-            <button
-              v-if="!props.isAudioOnly"
-              type="button"
-              class="recapture-frame-btn"
-              :disabled="isCapturingFrame"
-              @click="$emit('captureFrame')"
-              title="Capture frame from video at current position">
-              <svg
-                v-if="!isCapturingFrame"
-                class="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-              <svg
-                v-else
-                class="w-3.5 h-3.5 animate-spin"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2">
+            <div v-if="!props.isAudioOnly && isCapturingFrame" class="thumbnail-spinner" title="Capturing frame...">
+              <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
                 <path fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" class="opacity-75"></path>
               </svg>
-              <span>{{ isCapturingFrame ? 'Capturing...' : 'Capture Frame' }}</span>
-            </button>
+            </div>
+          </div>
+
+          <!-- Video Timeline Frame Scrubber -->
+          <div v-if="!props.isAudioOnly && maxVideoDuration > 0" class="frame-scrubber-box">
+            <div class="frame-scrubber-header">
+              <span class="frame-scrubber-label">Scrub Video Frame</span>
+              <input
+                v-if="isEditingFrameTime"
+                ref="frameTimeInputRef"
+                type="text"
+                v-model="frameTimeInputValue"
+                @keydown="onFrameTimeKeydown"
+                @blur="commitFrameTimeInput"
+                class="frame-scrubber-time-input"
+                title="Enter to apply, Esc to cancel (Up/Down: ±0.1s, Shift+Up/Down: ±1s)"
+                placeholder="0:00.0" />
+              <button
+                v-else
+                type="button"
+                class="frame-scrubber-time-btn"
+                @click="openFrameTimeInput"
+                title="Click to type a timestamp (Up/Down: ±0.1s, Shift+Up/Down: ±1s)">
+                {{ formatScrubTime(frameScrubTime) }}
+              </button>
+            </div>
+            <input
+              type="range"
+              min="0"
+              :max="maxVideoDuration"
+              step="0.05"
+              v-model.number="frameScrubTime"
+              @input="onFrameScrubInput"
+              @change="onFrameScrubCommit"
+              @keydown="onFrameSliderKeydown"
+              class="frame-scrubber-slider"
+              title="Scrub video timeline (Arrows: ±0.05s, Shift+Arrows: ±1s, Home/End: Start/End)" />
           </div>
 
           <!-- Thumbnail Option Checkbox -->
@@ -98,74 +93,12 @@
         </div>
       </div>
 
-      <!-- Section 3: Button Appearance Card: Preview + Color + Opacity + Hide Title -->
-      <div class="button-appearance-card">
-        <!-- Live Preview -->
-        <div class="appearance-preview-col">
-          <span class="preview-label">Button Preview</span>
-          <div class="sound-button-preview-wrapper">
-            <div
-              class="sound-button"
-              :class="{ 'has-image': useThumbnailAsIcon && !!thumbnailUrl }"
-              :style="{
-                backgroundColor: useThumbnailAsIcon && thumbnailUrl ? 'transparent' : 'var(--button-color, #23a459)',
-                backgroundImage: useThumbnailAsIcon && thumbnailUrl ? `url('${thumbnailUrl}')` : 'none',
-              }">
-              <span
-                v-if="!hideTitle"
-                class="button-title"
-                :style="{
-                  color: selectedColor,
-                  opacity: titleOpacity / 100,
-                }">
-                {{ clipTitle || 'New Sound' }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Appearance Controls -->
-        <div class="appearance-controls-col">
-          <!-- Button Color Selection -->
-          <div class="color-section">
-            <span class="field-label">Button Color</span>
-            <div class="color-palette">
-              <button
-                v-for="color in presetColors"
-                :key="color"
-                type="button"
-                class="color-swatch"
-                :style="{ backgroundColor: color }"
-                :class="{ selected: selectedColor === color }"
-                :title="`Select color ${color}`"
-                :aria-label="`Color ${color}`"
-                @click="selectedColor = color"></button>
-            </div>
-          </div>
-
-          <!-- Row: Hide title & Title opacity -->
-          <div class="appearance-options-row">
-            <label class="hide-title-checkbox" title="Hide title on soundboard button">
-              <input type="checkbox" v-model="hideTitle" />
-              <span class="nowrap">Hide title</span>
-            </label>
-
-            <!-- Title Opacity (shown when title not hidden) -->
-            <div class="title-opacity-control" v-if="!hideTitle">
-              <label class="opacity-label" for="clip-title-opacity">Opacity</label>
-              <input
-                id="clip-title-opacity"
-                type="range"
-                min="0"
-                max="100"
-                step="1"
-                v-model.number="titleOpacity"
-                class="opacity-slider" />
-              <span class="opacity-badge">{{ titleOpacity }}%</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- Section 3: Button Appearance Card: Preview + Color + Hide Title -->
+      <ButtonAppearanceEditor
+        :title="clipTitle"
+        :image-url="useThumbnailAsIcon ? thumbnailUrl : ''"
+        v-model:color="selectedColor"
+        v-model:hide-title="hideTitle" />
     </div>
 
     <!-- Section 4: Action Footer -->
@@ -190,7 +123,7 @@
           </div>
         </div>
 
-        <!-- Ready: Add to Soundboard button -->
+        <!-- Ready: Send to Pulse Back Studio button -->
         <button
           v-else
           type="button"
@@ -204,7 +137,7 @@
             fill="none"
             stroke="currentColor"
             stroke-width="2.5">
-            <path d="M12 5v14M5 12l7 7 7-7" />
+            <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
           <svg
             v-else
@@ -216,7 +149,7 @@
             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
             <path fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" class="opacity-75"></path>
           </svg>
-          <span>{{ isProcessing ? progressStatusText || 'Adding to Soundboard...' : 'Add to Soundboard' }}</span>
+          <span>{{ isProcessing ? progressStatusText || 'Sending to Studio...' : 'Send to Pulse Back Studio' }}</span>
         </button>
         <button type="button" class="btn-cancel" :disabled="isProcessing" @click="handleCancel">Cancel</button>
       </div>
@@ -225,14 +158,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useSettingsStore } from '../store/settings'
 import { usePulseBackStore } from '../store/pulseBack'
-import { Sound } from '../@types/sound'
 import { TagInputRef } from './BaseComponents/TagInputTypes'
 import TagInput from './BaseComponents/TagInput.vue'
-import WaveformEditor from './WaveformEditor.vue'
-import { AudioGainRegion } from '../utils/audioGain'
+import ButtonAppearanceEditor from './ButtonAppearanceEditor.vue'
+import { encodeWAV } from '../services/pulseBackBuffer'
 
 interface Props {
   audioBuffer?: AudioBuffer | null
@@ -273,23 +205,13 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-  (e: 'captureFrame'): void
+  (e: 'seekCaptureFrame', sec: number): void
   (e: 'close'): void
   (e: 'retryAudio'): void
-  (e: 'soundAdded', sound: Sound): void
 }>()
 
 const settingsStore = useSettingsStore()
 const pulseBackStore = usePulseBackStore()
-
-const waveformEditorRef = ref<InstanceType<typeof WaveformEditor> | null>(null)
-
-// Trimming & Gain state
-const startTime = ref(0)
-const endTime = ref(0)
-const currentTime = ref(0)
-const gainMultiplier = ref(1.0)
-const appliedGainRegions = ref<AudioGainRegion[]>([])
 
 // Form / Appearance state
 const clipTitle = ref('')
@@ -298,40 +220,120 @@ const tagInputRef = ref<TagInputRef | null>(null)
 const useThumbnailAsIcon = ref(true)
 const selectedColor = ref('#ffffff')
 const hideTitle = ref(false)
-const titleOpacity = ref(100)
+
+// Video Frame Scrubber state
+const frameScrubTime = ref(0)
+const isEditingFrameTime = ref(false)
+const frameTimeInputValue = ref('')
+const frameTimeInputRef = ref<HTMLInputElement | null>(null)
+const maxVideoDuration = computed(() => Math.max(0, props.videoTotalDuration || props.audioDuration || 0))
+let frameScrubTimer: ReturnType<typeof setTimeout> | null = null
+
+function parseTimestamp(str: string): number | null {
+  const cleaned = str.trim()
+  if (!cleaned) return null
+  if (cleaned.includes(':')) {
+    const parts = cleaned.split(':')
+    if (parts.length === 2) {
+      const m = parseFloat(parts[0])
+      const s = parseFloat(parts[1])
+      if (!Number.isNaN(m) && !Number.isNaN(s) && m >= 0 && s >= 0) {
+        return m * 60 + s
+      }
+    } else if (parts.length === 3) {
+      const h = parseFloat(parts[0])
+      const m = parseFloat(parts[1])
+      const s = parseFloat(parts[2])
+      if (!Number.isNaN(h) && !Number.isNaN(m) && !Number.isNaN(s) && h >= 0 && m >= 0 && s >= 0) {
+        return h * 3600 + m * 60 + s
+      }
+    }
+    return null
+  }
+  const num = parseFloat(cleaned)
+  return !Number.isNaN(num) && num >= 0 ? num : null
+}
+
+function openFrameTimeInput() {
+  frameTimeInputValue.value = formatScrubTime(frameScrubTime.value)
+  isEditingFrameTime.value = true
+  nextTick(() => {
+    frameTimeInputRef.value?.focus()
+    frameTimeInputRef.value?.select()
+  })
+}
+
+function commitFrameTimeInput() {
+  if (!isEditingFrameTime.value) return
+  const parsed = parseTimestamp(frameTimeInputValue.value)
+  isEditingFrameTime.value = false
+  if (parsed !== null) {
+    frameScrubTime.value = Math.max(0, Math.min(maxVideoDuration.value, parsed))
+    onFrameScrubCommit()
+  }
+}
+
+function onFrameTimeKeydown(e: KeyboardEvent) {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    commitFrameTimeInput()
+  } else if (e.key === 'Escape') {
+    e.preventDefault()
+    isEditingFrameTime.value = false
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault()
+    const step = e.shiftKey ? 1 : 0.1
+    const delta = e.key === 'ArrowUp' ? step : -step
+    const current = parseTimestamp(frameTimeInputValue.value) ?? frameScrubTime.value
+    const clamped = Math.max(0, Math.min(maxVideoDuration.value, current + delta))
+    const next = Math.round(clamped * 100) / 100
+    frameScrubTime.value = next
+    frameTimeInputValue.value = formatScrubTime(next)
+    onFrameScrubInput()
+  }
+}
+
+function formatScrubTime(secs: number): string {
+  if (!Number.isFinite(secs) || secs < 0) secs = 0
+  const totalTenths = Math.round(secs * 10)
+  const tenths = totalTenths % 10
+  const totalSecs = Math.floor(totalTenths / 10)
+  const m = Math.floor(totalSecs / 60)
+  const s = totalSecs % 60
+  return `${m}:${s.toString().padStart(2, '0')}.${tenths}`
+}
+
+function onFrameScrubInput() {
+  if (frameScrubTimer) return
+  frameScrubTimer = setTimeout(() => {
+    frameScrubTimer = null
+    emit('seekCaptureFrame', frameScrubTime.value)
+  }, 120)
+}
+
+function onFrameScrubCommit() {
+  if (frameScrubTimer) {
+    clearTimeout(frameScrubTimer)
+    frameScrubTimer = null
+  }
+  emit('seekCaptureFrame', frameScrubTime.value)
+}
+
+function onFrameSliderKeydown(e: KeyboardEvent) {
+  if (!e.shiftKey) return
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+    e.preventDefault()
+    const delta = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : -1
+    const clamped = Math.max(0, Math.min(maxVideoDuration.value, frameScrubTime.value + delta))
+    frameScrubTime.value = Math.round(clamped * 100) / 100
+    onFrameScrubInput()
+  }
+}
 
 // Saving state
 const isProcessing = ref(false)
 const progressStatusText = ref('')
 const progressPercent = ref(0)
-
-const presetColors = [
-  '#ffffff',
-  '#23a459',
-  '#3b82f6',
-  '#8b5cf6',
-  '#ec4899',
-  '#f59e0b',
-  '#ef4444',
-  '#10b981',
-  '#6b7280',
-  '#000000',
-]
-
-let audioContext: AudioContext | null = null
-function getAudioContext(): AudioContext {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext
-  if (!AudioContextClass) {
-    throw new Error('AudioContext not supported')
-  }
-  if (!audioContext || audioContext.state === 'closed') {
-    audioContext = new AudioContextClass()
-  }
-  if (audioContext.state === 'suspended') {
-    audioContext.resume().catch(() => {})
-  }
-  return audioContext
-}
 
 watch(
   () => props.isOpen,
@@ -344,8 +346,6 @@ watch(
         const activeTags = settingsStore.quickTags.filter(t => t.active).map(t => t.label)
         clipTags.value = [...activeTags]
       }
-    } else {
-      waveformEditorRef.value?.stopPreview()
     }
   },
   { immediate: true }
@@ -360,45 +360,18 @@ watch(
   }
 )
 
-function applyOpacityToColor(color: string, opacityPercent: number): string {
-  if (opacityPercent >= 100) return color
-  const alpha = Math.max(0, Math.min(1, opacityPercent / 100))
-  if (color.startsWith('#')) {
-    let hex = color.slice(1)
-    if (hex.length === 3) {
-      hex = hex
-        .split('')
-        .map(c => c + c)
-        .join('')
-    }
-    if (hex.length === 6) {
-      const r = parseInt(hex.slice(0, 2), 16)
-      const g = parseInt(hex.slice(2, 4), 16)
-      const b = parseInt(hex.slice(4, 6), 16)
-      return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`
-    }
-    if (hex.length === 8) {
-      const r = parseInt(hex.slice(0, 2), 16)
-      const g = parseInt(hex.slice(2, 4), 16)
-      const b = parseInt(hex.slice(4, 6), 16)
-      return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`
-    }
-  } else if (color.startsWith('rgb(') || color.startsWith('rgba(')) {
-    const parts = color
-      .replace(/rgba?\((.*?)\)/, '$1')
-      .split(',')
-      .map(s => s.trim())
-    if (parts.length >= 3) {
-      return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha.toFixed(2)})`
-    }
-  }
-  return color
-}
-
 function handleCancel() {
   if (isProcessing.value) return
-  waveformEditorRef.value?.stopPreview()
   emit('close')
+}
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
 }
 
 async function saveSound() {
@@ -409,31 +382,23 @@ async function saveSound() {
   progressStatusText.value = 'Preparing audio...'
 
   try {
-    const totalMax = props.audioDuration || props.videoTotalDuration || 1
-    if (startTime.value < 0 || Number.isNaN(startTime.value)) startTime.value = 0
-    if (endTime.value <= startTime.value || Number.isNaN(endTime.value)) {
-      endTime.value = totalMax > 0 ? totalMax : startTime.value + 1
-    }
-
     let audioBlob: Blob | null = null
-    let extension = 'mp3'
-    let duration = Math.max(0, endTime.value - startTime.value)
+    let extension = 'wav'
+    let duration = Math.max(0, props.audioDuration || props.videoTotalDuration || 1)
 
-    if (waveformEditorRef.value?.hasAudioBuffer) {
+    if (props.audioBuffer) {
       progressPercent.value = 35
-      progressStatusText.value = 'Encoding audio snippet to MP3...'
-      const trimmed = await waveformEditorRef.value.getTrimmedAudioBlob('mp3')
-      if (trimmed) {
-        audioBlob = trimmed.blob
-        duration = trimmed.duration
-        extension = trimmed.extension
-      }
+      progressStatusText.value = 'Preparing audio for Pulse Back Studio...'
+      const buf = props.audioBuffer
+      const ch0 = buf.getChannelData(0)
+      const ch1 = buf.numberOfChannels >= 2 ? buf.getChannelData(1) : undefined
+      audioBlob = encodeWAV(ch0, buf.sampleRate, ch1)
+      duration = buf.duration
+      extension = 'wav'
     } else {
       progressStatusText.value = 'Downloading audio with yt-dlp...'
       const downloadOpts = {
         url: props.currentUrl,
-        startTime: startTime.value,
-        endTime: endTime.value,
       }
       const result = await window.electron?.ytDownloadClip(downloadOpts)
       if (!result || !result.success || !result.buffer) {
@@ -448,90 +413,52 @@ async function saveSound() {
     }
 
     progressPercent.value = 75
-    progressStatusText.value = 'Adding sound to soundboard...'
+    progressStatusText.value = 'Sending to Pulse Back Studio...'
 
-    const audioFile = new File([audioBlob], `${clipTitle.value.trim()}.${extension}`, {
-      type: extension === 'mp3' ? 'audio/mpeg' : 'audio/mp4',
-    })
-
-    const ctx = getAudioContext()
-    const { fileUrl: audioUrl, fileKey: audioKey } = await settingsStore.replaceFile(undefined, audioFile)
-    const audioDur = await settingsStore.getAudioDuration(audioUrl, ctx)
-
-    // Handle thumbnail image if selected
-    let imageKey: string | undefined = undefined
-    let imageUrl: string | undefined = undefined
-
+    let imageDataUrl: string | undefined = undefined
     if (useThumbnailAsIcon.value && props.thumbnailUrl) {
-      progressStatusText.value = 'Processing thumbnail artwork...'
       try {
-        let imgBlob: Blob | null = null
         if (props.thumbnailUrl.startsWith('data:')) {
-          const res = await fetch(props.thumbnailUrl)
-          imgBlob = await res.blob()
+          imageDataUrl = props.thumbnailUrl
         } else {
           const imgBuffer = await window.electron?.ytFetchImage(props.thumbnailUrl)
           if (imgBuffer) {
-            imgBlob = new Blob([imgBuffer], { type: 'image/jpeg' })
+            const imgBlob = new Blob([imgBuffer], { type: 'image/jpeg' })
+            const dataUrl = await blobToDataUrl(imgBlob)
+            if (dataUrl) imageDataUrl = dataUrl
           }
         }
-
-        if (imgBlob) {
-          const imgFile = new File([imgBlob], `${clipTitle.value.trim()}_icon.jpg`, {
-            type: imgBlob.type || 'image/jpeg',
-          })
-          const imgResult = await settingsStore.replaceFile(undefined, imgFile)
-          imageKey = imgResult.fileKey
-          imageUrl = imgResult.fileUrl
-        }
       } catch (imgErr) {
-        console.warn('Could not save thumbnail:', imgErr)
+        console.warn('Could not fetch thumbnail image:', imgErr)
       }
     }
 
-    // Parse tags
     const tags = (clipTags.value || []).map(t => t.trim()).filter(Boolean)
-    const finalColor = applyOpacityToColor(selectedColor.value, titleOpacity.value)
 
-    const newSound: Sound = {
-      id: crypto.randomUUID(),
+    await pulseBackStore.importYouTubeClip({
       title: clipTitle.value.trim(),
-      audioKey,
-      audioUrl,
-      ...(imageKey ? { imageKey, imageUrl } : {}),
-      color: finalColor,
-      ...(hideTitle.value ? { hideTitle: true } : {}),
-      tags: tags.length > 0 ? tags : undefined,
-      duration: audioDur || duration,
-      soundSegments: [
-        {
-          id: crypto.randomUUID(),
-          label: 'Clip',
-          start: 0,
-          end: audioDur || duration,
-        },
-      ],
-    }
-
-    await settingsStore.insertSounds(settingsStore.sounds.length - 1, newSound)
+      audioBlob,
+      duration,
+      tags,
+      color: selectedColor.value,
+      hideTitle: hideTitle.value,
+      imageDataUrl,
+      extension,
+    })
 
     progressPercent.value = 100
-    progressStatusText.value = 'Saved!'
+    progressStatusText.value = 'Sent!'
 
-    pulseBackStore.showToast(`Added "${newSound.title}" to Soundboard!`)
-    emit('soundAdded', newSound)
     emit('close')
   } catch (err: any) {
-    console.error('Download error:', err)
-    alert(`Failed to clip sound: ${err?.message || err}`)
+    console.error('YouTube clip export error:', err)
+    alert(`Failed to send clip to Pulse Back Studio: ${err?.message || err}`)
   } finally {
     isProcessing.value = false
   }
 }
 
-function stopAudio() {
-  waveformEditorRef.value?.stopPreview?.()
-}
+function stopAudio() {}
 
 function setClipTitle(title: string) {
   clipTitle.value = title
@@ -540,10 +467,6 @@ function setClipTitle(title: string) {
 defineExpose({
   stopAudio,
   setClipTitle,
-})
-
-onUnmounted(() => {
-  stopAudio()
 })
 </script>
 
@@ -611,43 +534,21 @@ onUnmounted(() => {
   margin: 0 auto;
 }
 
-.recapture-frame-btn {
+.thumbnail-spinner {
   position: absolute;
   top: 0.4rem;
   left: 0.4rem;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  background: rgba(18, 18, 20, 0.85);
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: rgba(18, 18, 20, 0.8);
   backdrop-filter: blur(4px);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #34d399;
   border-radius: 0.35rem;
-  padding: 0.22rem 0.5rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
   z-index: 2;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
-}
-
-.recapture-frame-btn:hover:not(:disabled) {
-  background: rgba(35, 164, 89, 0.9);
-  border-color: rgba(35, 164, 89, 1);
-  transform: translateY(-1px);
-}
-
-.recapture-frame-btn:focus-visible:not(:disabled) {
-  outline: 2px solid var(--active-color, #23a459);
-  outline-offset: 2px;
-  background: rgba(35, 164, 89, 0.9);
-  border-color: rgba(35, 164, 89, 1);
-}
-
-.recapture-frame-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .video-thumbnail {
@@ -692,6 +593,82 @@ onUnmounted(() => {
 
 .thumbnail-checkbox input[type='checkbox'] {
   cursor: pointer;
+}
+
+.frame-scrubber-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem 0.55rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.4rem;
+}
+
+.frame-scrubber-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.frame-scrubber-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.frame-scrubber-time-btn {
+  font-size: 0.7rem;
+  font-family: monospace;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.35rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.frame-scrubber-time-btn:hover {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.frame-scrubber-time-input {
+  width: 64px;
+  font-size: 0.7rem;
+  font-family: monospace;
+  color: #fff;
+  background: #18181b;
+  border: 1px solid #34d399;
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.3rem;
+  text-align: right;
+  outline: none;
+}
+
+.frame-scrubber-slider {
+  width: 100%;
+  cursor: pointer;
+  accent-color: #23a459;
+}
+
+.frame-sync-btn {
+  align-self: flex-start;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-radius: 0.3rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.frame-sync-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
 }
 
 /* Right Column: Sound Title & Tags */
@@ -757,205 +734,6 @@ onUnmounted(() => {
   border-color: #23a459;
   box-shadow: 0 0 0 2px rgba(35, 164, 89, 0.2);
   outline: none;
-}
-
-/* Button Appearance Card & Preview */
-.button-appearance-card {
-  display: flex;
-  align-items: center;
-  gap: 1.15rem;
-  background: #131316;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0.5rem;
-  padding: 0.75rem 0.95rem;
-  min-width: 0;
-}
-
-.appearance-preview-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  flex-shrink: 0;
-}
-
-.appearance-controls-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  min-width: 0;
-}
-
-.appearance-options-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem 1rem;
-  min-height: 28px;
-}
-
-.preview-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.5);
-  text-align: left;
-}
-
-.sound-button-preview-wrapper {
-  display: flex;
-  width: 100%;
-}
-
-.sound-button-preview-wrapper .sound-button {
-  width: 88px;
-  height: 80px;
-  overflow: hidden;
-  background-color: var(--button-color, #23a459);
-  color: var(--text-color, #ffffff);
-  border-radius: 0.313rem;
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  isolation: isolate;
-  padding: 0.25rem 0.5rem;
-  text-align: center;
-  border: none;
-  box-shadow: none;
-  cursor: default;
-  user-select: none;
-  transition: background 0.15s ease;
-}
-
-.sound-button-preview-wrapper .button-title {
-  font-size: 0.8rem;
-  font-weight: bold;
-  text-wrap: pretty;
-  line-height: 1.1;
-  max-width: 100%;
-  overflow: hidden;
-  display: -webkit-box;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  word-break: break-word;
-}
-
-.sound-button-preview-wrapper .sound-button.has-image .button-title {
-  color: white;
-  --opacity: 0.3;
-  text-shadow:
-    0px 0px 8px rgba(0, 0, 0, var(--opacity)),
-    4px 4px 8px rgba(0, 0, 0, var(--opacity)),
-    4px -4px 8px rgba(0, 0, 0, var(--opacity)),
-    -4px 4px 8px rgba(0, 0, 0, var(--opacity)),
-    -4px -4px 8px rgba(0, 0, 0, var(--opacity));
-}
-
-/* Color section */
-.color-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  text-align: left;
-}
-
-.color-palette {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  align-items: center;
-}
-
-.color-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition:
-    transform 0.15s,
-    border-color 0.15s;
-  padding: 0;
-  outline: none;
-}
-
-.color-swatch:hover {
-  transform: scale(1.15);
-}
-
-.color-swatch:focus-visible {
-  outline: 2px solid var(--active-color, #38bdf8);
-  outline-offset: 2px;
-  transform: scale(1.15);
-}
-
-.color-swatch.selected {
-  border-color: #fff;
-  transform: scale(1.2);
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
-}
-
-.hide-title-checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.7);
-  cursor: pointer;
-  user-select: none;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.hide-title-checkbox input[type='checkbox'] {
-  accent-color: #23a459;
-  width: 13px;
-  height: 13px;
-  cursor: pointer;
-}
-
-.title-opacity-control {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1;
-  min-width: 150px;
-}
-
-.opacity-label {
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.7);
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.opacity-slider {
-  flex: 1;
-  height: 4px;
-  accent-color: #38bdf8;
-  cursor: pointer;
-  min-width: 60px;
-  margin: 0;
-  padding: 0;
-}
-
-.opacity-badge {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #38bdf8;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  min-width: 32px;
-  text-align: right;
-  user-select: none;
-  margin-left: auto;
-}
-
-.nowrap {
-  white-space: nowrap;
 }
 
 /* Action Footer */

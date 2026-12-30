@@ -448,7 +448,7 @@
             :current-url="currentUrl"
             :is-audio-only="!!activeDirectAudioUrl || isDirectMediaUrl(currentUrl)"
             :is-open="isDrawerOpen"
-            @capture-frame="handleCaptureCurrentFrame"
+            @seek-capture-frame="handleSeekCaptureFrame"
             @retry-audio="loadAudioForWaveform"
             @close="closeClipDrawer" />
         </div>
@@ -2719,18 +2719,78 @@ async function cleanAndCropArtwork(src: string, isShort: boolean): Promise<strin
   })
 }
 
-async function handleCaptureCurrentFrame() {
-  if (isCapturingFrame.value) return
+let frameScrubGeneration = 0
+
+async function captureVideoFrameAtTime(targetSec: number): Promise<string | null> {
+  const wv = webviewRef.value
+  if (!wv) return null
+  try {
+    const safeSec = Number.isFinite(targetSec) ? Math.max(0, targetSec) : 0
+    const script = `
+      new Promise((resolve) => {
+        const v = document.querySelector('video');
+        if (!v || !v.videoWidth || !v.videoHeight) { resolve(null); return; }
+        const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : ${safeSec};
+        const clamped = Math.max(0, Math.min(dur, ${safeSec}));
+        const capture = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = v.videoWidth;
+            canvas.height = v.videoHeight;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(null); return; }
+            ctx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+            resolve(canvas.toDataURL('image/jpeg', 0.92));
+          } catch (_) { resolve(null); }
+        };
+        if (Math.abs(v.currentTime - clamped) < 0.04) {
+          capture();
+          return;
+        }
+        let done = false;
+        const onSeeked = () => {
+          if (done) return;
+          done = true;
+          v.removeEventListener('seeked', onSeeked);
+          requestAnimationFrame(() => capture());
+        };
+        v.addEventListener('seeked', onSeeked);
+        v.pause();
+        v.currentTime = clamped;
+        setTimeout(() => {
+          if (!done) {
+            done = true;
+            v.removeEventListener('seeked', onSeeked);
+            capture();
+          }
+        }, 800);
+      })
+    `
+    const dataUrl = await wv.executeJavaScript(script)
+    return dataUrl || null
+  } catch (err) {
+    console.warn('captureVideoFrameAtTime failed:', err)
+    return null
+  }
+}
+
+async function handleSeekCaptureFrame(targetSec: number) {
+  const myGen = ++frameScrubGeneration
   isCapturingFrame.value = true
   try {
-    const frame = await captureVideoFrameFromWebview()
+    const frame = await captureVideoFrameAtTime(targetSec)
+    if (myGen !== frameScrubGeneration) return
     if (frame) {
-      thumbnailUrl.value = await cleanAndCropArtwork(frame, isShortVideo.value)
+      const cropped = await cleanAndCropArtwork(frame, isShortVideo.value)
+      if (myGen !== frameScrubGeneration) return
+      thumbnailUrl.value = cropped
     }
   } catch (err) {
-    console.warn('Could not capture current frame:', err)
+    console.warn('Could not seek & capture frame:', err)
   } finally {
-    isCapturingFrame.value = false
+    if (myGen === frameScrubGeneration) {
+      isCapturingFrame.value = false
+    }
   }
 }
 

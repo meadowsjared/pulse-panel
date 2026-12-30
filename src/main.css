@@ -11,6 +11,10 @@
 
   --title-bar-bg-color: #222;
   --background-color: #f2f2f2;
+  --button-border-color: #d4d4d8;
+  --input-bg-color: #27272a;
+  --primary-color: #23a459;
+  --border-radius: 6px;
   --text-color: #555;
   --link-color: #367d64;
   --accent-text-color: #2ea32e;
@@ -27,7 +31,7 @@
   --top-toolbar-color-light: #5e5e5e;
   --background-color: hsl(0, 0%, 20%);
   --button-border-color: #4e4e52;
-  --input-bg-color: hsl(0, 0%, 13%);
+  --input-bg-color: #27272a;
   --button-color: hsl(153, 47%, 30%);
   --button-color: hsl(235, 86%, 65%); /* discord buttons */
   --button-color: #23a459;
