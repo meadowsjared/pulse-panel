@@ -1693,8 +1693,8 @@ input {
 }
 
 .segment-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  background-color: rgba(24, 24, 27, 0.7);
+  border-color: var(--border-subtle);
+  background-color: var(--surface-hover);
 }
 
 .segment-label-input {
@@ -1703,19 +1703,19 @@ input {
   border-bottom: 1px solid transparent !important;
   border-radius: 0 !important;
   padding: 1px 4px !important;
-  color: #d4d4d8 !important;
+  color: var(--text-primary) !important;
   outline: none !important;
   box-shadow: none !important;
   transition: border-color 0.15s;
 }
 
 .segment-label-input:hover {
-  border-bottom-color: #3f3f46 !important;
+  border-bottom-color: var(--border-strong) !important;
 }
 
 .segment-label-input:focus {
-  border-bottom-color: #38bdf8 !important;
-  color: #ffffff !important;
+  border-bottom-color: var(--primary-blue-light) !important;
+  color: var(--text-primary) !important;
 }
 
 .export-menu {
@@ -1723,8 +1723,8 @@ input {
   bottom: calc(100% + 8px);
   left: 0;
   right: 0;
-  background-color: #18181b !important;
-  border: 1px solid #3f3f46;
+  background-color: var(--surface-panel) !important;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 0.65rem;
   box-shadow:
@@ -1743,7 +1743,7 @@ input {
 }
 
 .export-menu::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: var(--border-strong);
   border-radius: 3px;
 }
 
@@ -1752,7 +1752,7 @@ input {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 0.35rem;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--border-color);
   margin-bottom: 0.2rem;
 }
 
@@ -1761,13 +1761,13 @@ input {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #f4f4f5;
+  color: var(--text-primary);
 }
 
 .export-menu-close {
   background: transparent;
   border: none;
-  color: #a1a1aa;
+  color: var(--text-muted);
   font-size: 0.85rem;
   cursor: pointer;
   padding: 0 0.25rem;
@@ -1775,7 +1775,7 @@ input {
 }
 
 .export-menu-close:hover {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .export-section-title {
@@ -1783,7 +1783,7 @@ input {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #a1a1aa;
+  color: var(--text-muted);
   margin-top: 0.35rem;
   margin-bottom: 0.1rem;
   padding-left: 0.2rem;
@@ -1795,10 +1795,10 @@ input {
   justify-content: space-between;
   width: 100%;
   padding: 0.45rem 0.55rem;
-  background-color: #27272a;
-  border: 1px solid #333338;
-  border-radius: 6px;
-  color: #f4f4f5;
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
   font-size: 0.8rem;
   cursor: pointer;
   transition:
@@ -1809,15 +1809,15 @@ input {
 }
 
 .export-menu-item:hover {
-  background-color: #3f3f46;
-  border-color: #52525b;
-  color: #ffffff;
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .export-menu-item:active {
-  background-color: #23a459;
-  border-color: #23a459;
-  color: #ffffff;
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--button-text);
 }
 
 .export-item-info {
@@ -1832,15 +1832,15 @@ input {
   width: 0.85rem;
   height: 0.85rem;
   flex-shrink: 0;
-  color: #2ea32e;
+  color: var(--primary-color);
 }
 
 .segment-num-badge {
   font-size: 0.7rem;
   font-weight: 700;
   font-family: monospace;
-  background: rgba(255, 255, 255, 0.12);
-  color: #d4d4d8;
+  background: var(--border-subtle);
+  color: var(--text-primary);
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   flex-shrink: 0;
@@ -1855,7 +1855,7 @@ input {
 
 .export-item-time {
   font-size: 0.7rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   font-family: monospace;
   flex-shrink: 0;
   margin-left: 0.5rem;
@@ -1876,8 +1876,8 @@ input {
 
 .image-context-menu {
   position: fixed;
-  background-color: #18181b;
-  border: 1px solid #3f3f46;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 0.35rem;
   box-shadow:
@@ -1900,7 +1900,7 @@ input {
   background: transparent;
   border: none;
   border-radius: 5px;
-  color: #f4f4f5;
+  color: var(--text-primary);
   font-size: 0.8rem;
   cursor: pointer;
   text-align: left;
@@ -1910,18 +1910,18 @@ input {
 }
 
 .image-menu-item:hover {
-  background-color: #27272a;
-  color: #ffffff;
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
 }
 
 .image-menu-item:active {
-  background-color: #23a459;
-  color: #ffffff;
+  background-color: var(--primary-color);
+  color: var(--button-text);
 }
 
 .image-menu-divider {
   height: 1px;
-  background-color: #27272a;
+  background-color: var(--border-color);
   margin: 0.2rem 0;
 }
 

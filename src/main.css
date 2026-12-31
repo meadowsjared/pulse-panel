@@ -3,60 +3,131 @@
 @config '../tailwind.config.js';
 
 :root {
+  /* Surfaces & Backgrounds */
+  --surface-base: #f4f4f5;
+  --surface-panel: #ffffff;
+  --surface-elevated: #f4f4f5;
+  --surface-hover: #e4e4e7;
+  --surface-subtle: #fafafa;
+  --background-color: #f4f4f5;
   --alt-bg-color: #364758;
+  --top-toolbar-color: #e4e4e7;
+  --top-toolbar-color-light: #d4d4d8;
+  --title-bar-bg-color: #222222;
+  --input-bg-color: #ffffff;
+  --slider-background: #efefef;
+  --pill-bg: rgba(128, 128, 128, 0.15);
+  --pill-bg-hover: rgba(128, 128, 128, 0.25);
+
+  /* Overlays */
+  --overlay-subtle: rgba(0, 0, 0, 0.04);
+  --overlay-hover: rgba(0, 0, 0, 0.08);
+  --overlay-active: rgba(0, 0, 0, 0.14);
+  --overlay-strong: rgba(0, 0, 0, 0.22);
+  --overlay-backdrop: rgba(0, 0, 0, 0.5);
+  --overlay-dark: rgba(0, 0, 0, 0.7);
+  --overlay-darker: rgba(0, 0, 0, 0.85);
+  --overlay-text: rgba(255, 255, 255, 0.75);
+  --overlay-text-muted: rgba(255, 255, 255, 0.55);
+  --overlay-text-bright: #ffffff;
+
+  /* Borders & Radii */
+  --border-color: #d4d4d8;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: #a1a1aa;
+  --button-border-color: var(--border-strong);
+  --border-radius: 12px;
+  --border-radius-lg: 12px;
+
+  /* Text */
+  --text-primary: #18181b;
+  --text-color: #555555;
+  --text-muted: #71717a;
+  --text-dim: #a1a1aa;
+  --text-placeholder-color: #9ca3af;
   --alt-bright-text-color: #f2f2f2;
   --alt-text-color: #2ea32e;
   --alt-link-color: #198b58;
-  --alt-light-text-color: #abffab;
-
-  --title-bar-bg-color: #222;
-  --background-color: #f2f2f2;
-  --button-border-color: #d4d4d8;
-  --input-bg-color: #27272a;
-  --primary-color: #23a459;
-  --border-radius: 6px;
-  --text-color: #555;
   --link-color: #367d64;
   --accent-text-color: #2ea32e;
   --heavy-light-mode-font: bold;
-  --slider-background: #efefef;
+
+  /* Brand & Semantic Accents */
+  --primary-color: #23a459;
+  --primary-hover: #059669;
+  --active-color: var(--primary-color);
+  --button-color: var(--primary-color);
+  --button-text: #f2f2f2;
+  --button-accent-color: #a3a3a3;
+  --primary-blue: #3a85ff;
+  --blue-color: #38bdf8;
+  --accent-color: #fbbf24;
+  --warning-color: #f59e0b;
+  --warning-light: #b45309;
+  --danger-color: #ef4444;
+  --danger-light: #b91c1c;
+  --negated-color: #d946ef;
+
+  /* Semantic Tints */
+  --primary-tint-subtle: rgba(35, 164, 89, 0.12);
+  --primary-tint: rgba(35, 164, 89, 0.18);
+  --primary-tint-strong: rgba(35, 164, 89, 0.25);
+  --blue-tint-faint: rgba(56, 189, 248, 0.06);
+  --blue-tint-subtle: rgba(56, 189, 248, 0.12);
+  --blue-tint: rgba(56, 189, 248, 0.18);
+  --warning-tint: rgba(245, 158, 11, 0.15);
+  --warning-tint-strong: rgba(245, 158, 11, 0.22);
+  --danger-tint-subtle: rgba(239, 68, 68, 0.12);
+  --danger-tint: rgba(239, 68, 68, 0.18);
+  --danger-tint-strong: rgba(239, 68, 68, 0.35);
+
+  /* Derived Gradients & Tints */
+  --primary-color-gradient-light: oklch(from var(--primary-color) calc(l + 0.16) calc(c * 1) h);
+  --primary-color-gradient-dark: color-mix(in oklch, var(--primary-color), black 50%);
+  --primary-color-50: color-mix(in oklch, var(--primary-color), black 50%);
+  --primary-red: color-mix(in oklch, oklch(from var(--primary-color) l c 25), red 50%);
+  --primary-color-blue-gradient-light: oklch(from var(--primary-blue) calc(l + 0.08) c h);
+  --primary-color-blue-gradient-dark: color-mix(in oklch, var(--primary-blue), black 50%);
+  --primary-blue-50: color-mix(in oklch, var(--primary-blue), black 40%);
+  --primary-blue-light: color-mix(in oklch, var(--primary-blue), lightblue 60%);
 
   color: var(--text-color);
   font-family: 'Roboto', sans-serif;
 }
 
 .darkMode {
+  --surface-base: #121214;
+  --surface-panel: #18181b;
+  --surface-elevated: #27272a;
+  --surface-hover: #3f3f46;
+  --surface-subtle: #1c1c20;
+  --background-color: hsl(0, 0%, 20%);
   --alt-bg-color: #2c2c2c;
   --top-toolbar-color: #414141;
   --top-toolbar-color-light: #5e5e5e;
-  --background-color: hsl(0, 0%, 20%);
-  --button-border-color: #4e4e52;
-  --input-bg-color: #27272a;
-  --button-color: hsl(153, 47%, 30%);
-  --button-color: hsl(235, 86%, 65%); /* discord buttons */
-  --button-color: #23a459;
-  --button-accent-color: #a3a3a3;
-  --button-text: #f2f2f2;
+  --input-bg-color: var(--surface-elevated);
+
+  --overlay-subtle: rgba(255, 255, 255, 0.04);
+  --overlay-hover: rgba(255, 255, 255, 0.08);
+  --overlay-active: rgba(255, 255, 255, 0.14);
+  --overlay-strong: rgba(255, 255, 255, 0.22);
+
+  --border-color: #27272a;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: #4e4e52;
+  --button-border-color: var(--border-strong);
+
+  --text-primary: #f4f4f5;
   --text-color: #c0c0c0;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
   --text-placeholder-color: #6c7280;
-  --active-color: #23a459;
-  --primary-color: #23a459;
-  --primary-color-gradient-light: oklch(from var(--primary-color) calc(l + 0.16) calc(c * 1) h);
-  --primary-color-gradient-dark: color-mix(in oklch, var(--primary-color), black 50%);
-  --primary-color-50: color-mix(in oklch, var(--primary-color), black 50%);
-  --primary-red: color-mix(in oklch, oklch(from var(--primary-color) l c 25), red 50%);
-  --primary-blue: #3a85ff;
-  --primary-color-blue-gradient-light: oklch(from var(--primary-blue) calc(l + 0.08) c h);
-  --primary-color-blue-gradient-dark: color-mix(in oklch, var(--primary-blue), black 50%);
-  --primary-blue-50: color-mix(in oklch, var(--primary-blue), black 40%);
-  --primary-blue-light: color-mix(in oklch, var(--primary-blue), lightblue 60%);
-  --accent-color: #fbbf24;
-  --accent-secondary-color: #3b82f6;
-  --accent-tertiary-color: #a855f7;
-  --negated-color: #d946ef;
   --link-color: #42b983;
   --accent-text-color: #abffab;
+  --warning-light: #fbbf24;
+  --danger-light: #fca5a5;
   --heavy-light-mode-font: normal;
+
   color: var(--text-color);
 }
 
@@ -105,11 +176,11 @@ button {
   display: flex;
   align-items: center;
   border: 1px solid var(--button-border-color);
-  border-radius: 6px;
+  border-radius: var(--border-radius);
   cursor: pointer;
   transition: all 0.15s ease;
   padding: 0.45rem 0.85rem;
-  background: #27272a;
+  background: var(--surface-elevated);
 }
 
 button:not(.menu) {

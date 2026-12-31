@@ -1298,9 +1298,9 @@ h2 {
 }
 
 .play-sound-button.testing-mic {
-  background-color: #2ecc71;
-  color: white;
-  fill: white;
+  background-color: var(--primary-color);
+  color: var(--button-text);
+  fill: var(--button-text);
 }
 
 label:has(input[type='checkbox']) {
@@ -1415,14 +1415,14 @@ input[type='checkbox']:focus-visible {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #f39c12;
-  box-shadow: 0 0 6px #f39c12;
+  background-color: var(--warning-color);
+  box-shadow: 0 0 6px var(--warning-color);
   flex-shrink: 0;
 }
 
 .virtual-status-indicator.online {
-  background-color: #2ecc71;
-  box-shadow: 0 0 6px #2ecc71;
+  background-color: var(--primary-color);
+  box-shadow: 0 0 6px var(--primary-color);
 }
 
 .virtual-status-title {
@@ -1451,7 +1451,7 @@ input[type='checkbox']:focus-visible {
   margin-top: 0.5rem;
   padding: 0.5rem 1rem;
   background-color: var(--active-color);
-  color: white;
+  color: var(--button-text);
   border: none;
   border-radius: 0.4rem;
   font-weight: 600;
@@ -1537,9 +1537,9 @@ input[type='checkbox']:focus-visible {
 }
 
 .mic-mute-btn.muted {
-  background-color: #e74c3c;
-  color: white;
-  border-color: #e74c3c;
+  background-color: var(--danger-color);
+  color: var(--button-text);
+  border-color: var(--danger-color);
 }
 
 .mic-level-container {
@@ -1578,9 +1578,9 @@ input[type='checkbox']:focus-visible {
 }
 
 .mic-test-btn.active {
-  background-color: #2ecc71;
-  color: white;
-  border-color: #2ecc71;
+  background-color: var(--primary-color);
+  color: var(--button-text);
+  border-color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -1699,7 +1699,7 @@ input[type='checkbox']:focus-visible {
 }
 
 .homepage-reset-btn:hover {
-  background-color: rgba(128, 128, 128, 0.15);
+  background-color: var(--pill-bg);
   border-color: var(--active-color);
 }
 
@@ -1739,7 +1739,7 @@ input[type='checkbox']:focus-visible {
   font-size: 0.95rem;
   padding: 0.35rem 0.75rem;
   border-radius: 0.35rem;
-  background-color: rgba(128, 128, 128, 0.1);
+  background-color: var(--pill-bg);
   color: var(--text-color);
   text-align: center;
 }
@@ -1750,13 +1750,13 @@ input[type='checkbox']:focus-visible {
 }
 
 .update-status-msg.error {
-  color: #ff6b6b;
+  color: var(--danger-color);
 }
 
 .download-progress-container {
   width: 100%;
   height: 8px;
-  background-color: rgba(128, 128, 128, 0.2);
+  background-color: var(--pill-bg-hover);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -1809,7 +1809,7 @@ input[type='checkbox']:focus-visible {
 
 .install-update-btn {
   background-color: var(--active-color);
-  color: white;
+  color: var(--button-text);
 }
 
 .install-update-btn:hover:not(:disabled) {
@@ -1823,8 +1823,8 @@ input[type='checkbox']:focus-visible {
 
 .tag-context-menu {
   position: fixed;
-  background-color: #18181b;
-  border: 1px solid #3f3f46;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 0.35rem;
   box-shadow:
@@ -1842,8 +1842,8 @@ input[type='checkbox']:focus-visible {
   padding: 0.25rem 0.5rem 0.35rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #a1a1aa;
-  border-bottom: 1px solid #27272a;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
   margin-bottom: 0.2rem;
 }
 
@@ -1856,7 +1856,7 @@ input[type='checkbox']:focus-visible {
   background: transparent;
   border: none;
   border-radius: 5px;
-  color: #f4f4f5;
+  color: var(--text-primary);
   font-size: 0.8rem;
   cursor: pointer;
   text-align: left;
@@ -1866,13 +1866,13 @@ input[type='checkbox']:focus-visible {
 }
 
 .tag-menu-item:hover {
-  background-color: #27272a;
-  color: #ffffff;
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
 }
 
 .tag-menu-item:active {
-  background-color: #23a459;
-  color: #ffffff;
+  background-color: var(--primary-color);
+  color: var(--button-text);
 }
 
 .tag-menu-fade-enter-active,

@@ -52,9 +52,10 @@ const cancel = () => {
 
 .dialog {
   opacity: 2;
-  background-color: var(--text-color);
-  border: 1px solid #ccc;
-  color: var(--background-color);
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
   padding: 20px;
   max-width: 20rem;
   margin: 0 auto;
@@ -69,7 +70,7 @@ const cancel = () => {
 }
 
 .shaded-background {
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-backdrop);
   backdrop-filter: blur(2px);
   position: fixed;
   inset: 0;

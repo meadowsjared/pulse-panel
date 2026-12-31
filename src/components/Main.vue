@@ -397,8 +397,8 @@ initializeSettings()
 .e-nuxt-system-info {
   background: var(--background-color);
   padding: 20px;
-  border-top: 1px solid #397c6d;
-  border-bottom: 1px solid #397c6d;
+  border-top: 1px solid var(--link-color);
+  border-bottom: 1px solid var(--link-color);
 }
 
 .e-nuxt-links {
@@ -410,7 +410,7 @@ initializeSettings()
 .e-nuxt-button {
   color: var(--link-color);
   padding: 5px 20px;
-  border: 1px solid #397c6d;
+  border: 1px solid var(--link-color);
   margin: 0 20px;
   border-radius: 15px;
   font-size: 1rem;
@@ -418,17 +418,17 @@ initializeSettings()
 
 .e-nuxt-button:hover {
   cursor: pointer;
-  color: white;
-  background-color: #397c6d;
+  color: var(--button-text);
+  background-color: var(--link-color);
 }
 
 .pulse-back-toast {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
-  background: #1e3a8a;
-  color: white;
-  border: 1px solid #3b82f6;
+  background: var(--primary-blue-50);
+  color: var(--button-text);
+  border: 1px solid var(--primary-blue);
   padding: 0.65rem 1.15rem;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -454,8 +454,8 @@ initializeSettings()
 }
 
 .pulse-back-toast.is-clickable:hover {
-  background: #1d4ed8;
-  border-color: #60a5fa;
+  background: var(--primary-blue);
+  border-color: var(--primary-blue-light);
   box-shadow: 0 12px 28px -4px rgba(37, 99, 235, 0.45);
 }
 
@@ -470,9 +470,9 @@ initializeSettings()
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--overlay-active);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #ffffff;
+  color: var(--overlay-text-bright);
   padding: 0.25rem 0.55rem;
   border-radius: 5px;
   font-size: 0.78rem;
@@ -484,9 +484,9 @@ initializeSettings()
 }
 
 .toast-action-btn:hover {
-  background: #ffffff;
-  color: #1e3a8a;
-  border-color: #ffffff;
+  background: var(--button-text);
+  color: var(--primary-blue-50);
+  border-color: var(--button-text);
 }
 
 .toast-action-btn .toast-action-icon {
@@ -501,7 +501,7 @@ initializeSettings()
   justify-content: center;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--overlay-text);
   font-size: 1.15rem;
   line-height: 1;
   width: 20px;
@@ -516,8 +516,8 @@ initializeSettings()
 }
 
 .toast-close-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.18);
+  color: var(--overlay-text-bright);
+  background: var(--overlay-active);
 }
 
 .toast-fade-enter-active,

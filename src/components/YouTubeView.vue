@@ -3780,8 +3780,8 @@ onUnmounted(() => {
 }
 
 .nav-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--overlay-hover);
+  color: var(--text-primary);
 }
 
 .nav-btn:disabled {
@@ -3818,20 +3818,20 @@ onUnmounted(() => {
 .clear-input-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-dim);
   cursor: pointer;
   padding: 0 0.25rem;
 }
 
 .clear-input-btn:hover {
-  color: #fff;
+  color: var(--text-primary);
 }
 
 /* Address Bar Actions (Paste & Overflow 3-dots) */
 .address-actions-group {
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--overlay-hover);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.25rem;
   margin-left: 0.35rem;
@@ -3857,12 +3857,12 @@ onUnmounted(() => {
 }
 
 .address-actions-group .favorite-star-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fbbf24;
+  background: var(--overlay-active);
+  color: var(--warning-light);
 }
 
 .address-actions-group .favorite-star-btn.is-favorite {
-  color: #fbbf24;
+  color: var(--warning-light);
 }
 
 .address-actions-group .paste-btn {
@@ -3881,8 +3881,8 @@ onUnmounted(() => {
 }
 
 .address-actions-group .paste-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--overlay-active);
+  color: var(--text-primary);
 }
 
 .address-actions-group .overflow-btn {
@@ -3904,8 +3904,8 @@ onUnmounted(() => {
 
 .address-actions-group .overflow-btn:hover,
 .address-actions-group .overflow-btn.is-active {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: var(--overlay-active);
+  color: var(--text-primary);
 }
 
 .overflow-icon {
@@ -3922,8 +3922,8 @@ onUnmounted(() => {
   width: 330px;
   max-width: calc(100vw - 2rem);
   max-height: 380px;
-  background: #18181b;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   box-shadow:
     0 16px 36px rgba(0, 0, 0, 0.95),
@@ -3961,8 +3961,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 0.45rem 0.65rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--overlay-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   gap: 0.5rem;
   text-align: left;
 }
@@ -3974,7 +3974,7 @@ onUnmounted(() => {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #f4f4f5;
+  color: var(--text-primary);
   white-space: nowrap;
   flex-shrink: 0;
   text-align: left;
@@ -3983,7 +3983,7 @@ onUnmounted(() => {
 .favorites-title-text {
   font-size: 0.78rem;
   font-weight: 700;
-  color: #f4f4f5;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
@@ -3992,8 +3992,8 @@ onUnmounted(() => {
   font-weight: 600;
   padding: 0.05rem 0.35rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #a1a1aa;
+  background: var(--overlay-hover);
+  color: var(--text-muted);
 }
 
 .favorites-header-actions {
@@ -4009,8 +4009,8 @@ onUnmounted(() => {
   gap: 0.3rem;
   font-size: 0.7rem;
   font-weight: 600;
-  background: rgba(251, 191, 36, 0.12);
-  color: #fbbf24;
+  background: var(--warning-tint);
+  color: var(--warning-light);
   border: 1px solid rgba(251, 191, 36, 0.3);
   border-radius: 5px;
   padding: 0.2rem 0.48rem;
@@ -4020,27 +4020,27 @@ onUnmounted(() => {
 }
 
 .fav-header-action-btn:hover {
-  background: rgba(251, 191, 36, 0.22);
-  color: #ffffff;
+  background: var(--warning-tint-strong);
+  color: var(--text-primary);
   border-color: rgba(251, 191, 36, 0.45);
 }
 
 .fav-header-action-btn.is-saved {
-  background: rgba(35, 164, 89, 0.16);
-  color: #abffab;
+  background: var(--primary-tint);
+  color: var(--accent-text-color);
   border: 1px solid rgba(35, 164, 89, 0.35);
 }
 
 .fav-header-action-btn.is-saved:hover {
-  background: rgba(248, 113, 113, 0.2);
-  color: #fca5a5;
+  background: var(--danger-tint);
+  color: var(--danger-light);
   border-color: rgba(248, 113, 113, 0.4);
 }
 
 .fav-header-close-btn {
   background: transparent;
   border: none;
-  color: #71717a;
+  color: var(--text-dim);
   cursor: pointer;
   padding: 0.2rem 0.35rem;
   border-radius: 4px;
@@ -4053,8 +4053,8 @@ onUnmounted(() => {
 }
 
 .fav-header-close-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  background: var(--overlay-hover);
 }
 
 .favorites-list {
@@ -4072,7 +4072,7 @@ onUnmounted(() => {
 }
 
 .favorites-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--overlay-active);
   border-radius: 3px;
 }
 
@@ -4092,11 +4092,11 @@ onUnmounted(() => {
 }
 
 .favorite-item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--overlay-hover);
 }
 
 .favorite-item.is-current {
-  background: rgba(35, 164, 89, 0.12);
+  background: var(--primary-tint-subtle);
   border-color: rgba(35, 164, 89, 0.28);
 }
 
@@ -4105,7 +4105,7 @@ onUnmounted(() => {
   height: 2rem;
   min-width: 2rem;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--overlay-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4127,7 +4127,7 @@ onUnmounted(() => {
 .fav-title {
   font-size: 0.8rem;
   font-weight: 500;
-  color: #f4f4f5;
+  color: var(--text-primary);
   text-align: left;
   width: 100%;
   white-space: nowrap;
@@ -4137,12 +4137,12 @@ onUnmounted(() => {
 }
 
 .favorite-item.is-current .fav-title {
-  color: #abffab;
+  color: var(--accent-text-color);
 }
 
 .fav-url {
   font-size: 0.68rem;
-  color: #71717a;
+  color: var(--text-dim);
   text-align: left;
   width: 100%;
   white-space: nowrap;
@@ -4154,7 +4154,7 @@ onUnmounted(() => {
 
 .fav-current-indicator {
   font-size: 0.55rem;
-  color: #23a459;
+  color: var(--primary-color);
   flex-shrink: 0;
   margin-left: 0.2rem;
   margin-right: 0.1rem;
@@ -4175,7 +4175,7 @@ onUnmounted(() => {
 .fav-remove-btn {
   background: transparent;
   border: none;
-  color: #71717a;
+  color: var(--text-dim);
   padding: 0.2rem;
   border-radius: 4px;
   cursor: pointer;
@@ -4186,14 +4186,14 @@ onUnmounted(() => {
 }
 
 .fav-remove-btn:hover {
-  color: #f87171;
-  background: rgba(248, 113, 113, 0.15);
+  color: var(--danger-color);
+  background: var(--danger-tint);
 }
 
 .favorites-empty-state {
   padding: 1.5rem 1rem;
   text-align: center;
-  color: #71717a;
+  color: var(--text-dim);
   font-size: 0.78rem;
   display: flex;
   flex-direction: column;
@@ -4204,9 +4204,9 @@ onUnmounted(() => {
 .fav-restore-defaults-btn {
   font-size: 0.72rem;
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #d4d4d8;
+  background: var(--overlay-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-color);
   padding: 0.3rem 0.65rem;
   border-radius: 5px;
   cursor: pointer;
@@ -4214,8 +4214,8 @@ onUnmounted(() => {
 }
 
 .fav-restore-defaults-btn:hover {
-  background: rgba(35, 164, 89, 0.25);
-  color: #fff;
+  background: var(--primary-tint-strong);
+  color: var(--text-primary);
 }
 
 button:focus-visible {
@@ -4264,7 +4264,7 @@ button:focus-visible {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #18181b;
+  background: var(--surface-panel);
   overflow: hidden;
   z-index: 10;
   transform: translateY(calc(100% - var(--dock-bar-height)));
@@ -4283,11 +4283,11 @@ button:focus-visible {
   gap: 0.75rem;
   padding: 0 0.85rem;
   height: var(--dock-bar-height);
-  background: var(--top-toolbar-color, #27272a);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--top-toolbar-color);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 0.85rem;
-  color: var(--text-color, #e0e0e0);
+  color: var(--text-color);
   flex-shrink: 0;
   box-sizing: border-box;
 }
@@ -4296,8 +4296,8 @@ button:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #23a459;
-  box-shadow: 0 0 6px #23a459;
+  background: var(--primary-color);
+  box-shadow: 0 0 6px var(--primary-color);
   flex-shrink: 0;
 }
 
@@ -4308,7 +4308,7 @@ button:focus-visible {
   white-space: nowrap;
   flex: 1;
   font-size: 0.88rem;
-  color: #fff;
+  color: var(--text-primary);
 }
 
 /* Unified Action / Morphing Button in the Bar */
@@ -4351,30 +4351,30 @@ button:focus-visible {
 /* 1. Collapse State (when expanded at the top) */
 .clip-action-btn.is-collapse {
   width: 7.25rem;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--overlay-active);
   border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  color: var(--overlay-text-bright);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .clip-action-btn.is-collapse:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--overlay-strong);
   border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-1px);
 }
 
 .clip-action-btn.is-collapse:focus-visible {
-  outline: 2px solid var(--active-color, #38bdf8);
+  outline: 2px solid var(--active-color, var(--blue-color));
   outline-offset: 2px;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--overlay-strong);
 }
 
 /* 2. Active Ready State (when collapsed at the bottom) */
 .clip-action-btn.is-active {
   width: 14rem;
-  background: #23a459;
-  border-color: #2ea32e;
-  color: #fff;
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--button-text);
   box-shadow: 0 2px 8px rgba(35, 164, 89, 0.35);
 }
 
@@ -4383,15 +4383,15 @@ button:focus-visible {
 }
 
 .clip-action-btn.is-active:hover {
-  background: #2bb965;
-  border-color: #34c76f;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
   box-shadow: 0 2px 12px rgba(35, 164, 89, 0.55);
 }
 
 .clip-action-btn.is-active:focus-visible {
-  outline: 2px solid var(--active-color, #23a459);
+  outline: 2px solid var(--active-color);
   outline-offset: 2px;
-  background: #2bb965;
+  background: var(--primary-hover);
 }
 
 .clip-action-btn.pulse {
@@ -4415,13 +4415,13 @@ button:focus-visible {
 /* 3. Loading Audio State */
 .clip-action-btn.is-loading {
   width: 14rem;
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--primary-tint-subtle);
   border-color: rgba(16, 185, 129, 0.35);
 }
 
 .clip-action-btn.is-loading:hover {
   border-color: rgba(16, 185, 129, 0.6);
-  background: rgba(16, 185, 129, 0.18);
+  background: var(--primary-tint);
 }
 
 .clip-action-btn.is-loading:focus-visible {
@@ -4447,7 +4447,7 @@ button:focus-visible {
   justify-content: center;
   gap: 0.45rem;
   padding: 0 0.75rem;
-  color: #fff;
+  color: var(--overlay-text-bright);
   font-size: 0.82rem;
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
@@ -4475,7 +4475,7 @@ button:focus-visible {
 .ready-badge {
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--overlay-strong);
   padding: 0.1rem 0.4rem;
   border-radius: 9999px;
   font-size: 0.68rem;
@@ -4524,8 +4524,8 @@ button:focus-visible {
   top: calc(100% + 5px);
   left: 0;
   right: 0;
-  background: #18181b;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   box-shadow:
     0 16px 36px rgba(0, 0, 0, 0.95),
@@ -4552,7 +4552,7 @@ button:focus-visible {
 }
 
 .autocomplete-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--overlay-active);
   border-radius: 3px;
 }
 
@@ -4573,8 +4573,8 @@ button:focus-visible {
 
 .autocomplete-item:hover,
 .autocomplete-item.is-selected {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--overlay-hover);
+  border-color: var(--border-subtle);
 }
 
 .autocomplete-icon-badge {
@@ -4582,7 +4582,7 @@ button:focus-visible {
   height: 1.65rem;
   min-width: 1.65rem;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--overlay-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4603,7 +4603,7 @@ button:focus-visible {
 .autocomplete-title {
   font-size: 0.8rem;
   font-weight: 500;
-  color: #f4f4f5;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4613,7 +4613,7 @@ button:focus-visible {
 
 .autocomplete-url {
   font-size: 0.72rem;
-  color: #71717a;
+  color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4625,8 +4625,8 @@ button:focus-visible {
   gap: 0.25rem;
   font-size: 0.65rem;
   font-weight: 600;
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.1);
+  color: var(--warning-light);
+  background: var(--warning-tint);
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
   margin-left: auto;
@@ -4647,8 +4647,8 @@ button:focus-visible {
   z-index: 99999;
   min-width: 215px;
   max-width: 320px;
-  background: #18181b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 0.35rem;
   box-shadow:
@@ -4685,7 +4685,7 @@ button:focus-visible {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #a1a1aa;
+  color: var(--text-muted);
   padding: 0.25rem 0.5rem 0.15rem;
 }
 
@@ -4694,9 +4694,9 @@ button:focus-visible {
   align-items: center;
   gap: 0.45rem;
   font-size: 0.72rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   padding: 0.35rem 0.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--overlay-subtle);
   border-radius: 5px;
   margin-bottom: 0.2rem;
   max-width: 100%;
@@ -4711,7 +4711,7 @@ button:focus-visible {
   background: transparent;
   border: none;
   border-radius: 5px;
-  color: #f4f4f5;
+  color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
@@ -4723,13 +4723,13 @@ button:focus-visible {
 }
 
 .context-menu-item:hover:not(:disabled) {
-  background-color: #27272a;
-  color: #ffffff;
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
 }
 
 .context-menu-item:active:not(:disabled) {
-  background-color: #23a459;
-  color: #ffffff;
+  background-color: var(--primary-color);
+  color: var(--button-text);
 }
 
 .context-menu-item:disabled {
@@ -4742,18 +4742,18 @@ button:focus-visible {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: #a1a1aa;
+  color: var(--text-muted);
   transition: color 0.1s ease;
 }
 
 .context-menu-item:hover:not(:disabled) .item-icon {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .item-shortcut {
   margin-left: auto;
   font-size: 0.7rem;
-  color: #71717a;
+  color: var(--text-dim);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -4762,31 +4762,31 @@ button:focus-visible {
   margin-right: 0.35rem;
   font-size: 0.65rem;
   font-weight: 600;
-  background: rgba(35, 164, 89, 0.2);
-  color: #abffab;
+  background: var(--primary-tint);
+  color: var(--accent-text-color);
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
 }
 
 .menu-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--border-subtle);
   margin: 0.2rem 0.3rem;
 }
 
 .context-menu-item.audio-highlight-item {
-  background: rgba(35, 164, 89, 0.12);
+  background: var(--primary-tint-subtle);
   border: 1px solid rgba(35, 164, 89, 0.22);
-  color: #abffab;
+  color: var(--accent-text-color);
   padding: 0.45rem 0.65rem;
 }
 
 .context-menu-item.audio-highlight-item:hover {
-  background: rgba(35, 164, 89, 0.24);
-  color: #ffffff;
+  background: var(--primary-tint-strong);
+  color: var(--text-primary);
 }
 
 .context-menu-item.audio-highlight-item .item-icon {
-  color: #34d399;
+  color: var(--primary-color);
 }
 </style>

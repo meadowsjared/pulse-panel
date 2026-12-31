@@ -839,8 +839,7 @@ onUnmounted(() => {
   flex-direction: column;
   height: 100%;
   width: 100%;
-  background: var(--background-color, #121214);
-  color: #e4e4e7;
+  color: var(--text-primary);
   overflow: hidden;
 }
 
@@ -849,8 +848,8 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 0.85rem 1.25rem;
-  background: #18181b;
-  border-bottom: 1px solid #27272a;
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-color);
   position: relative;
   z-index: 30;
 }
@@ -861,13 +860,13 @@ onUnmounted(() => {
   gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .header-subtitle {
   font-size: 0.8rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
 }
 
 .header-right {
@@ -885,8 +884,8 @@ onUnmounted(() => {
 /* Left Rail */
 .clips-rail {
   width: 280px;
-  border-right: 1px solid #27272a;
-  background: #18181b;
+  border-right: 1px solid var(--border-color);
+  background: var(--surface-panel);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -894,10 +893,10 @@ onUnmounted(() => {
 
 .rail-header {
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--border-color);
   font-size: 0.85rem;
   font-weight: 600;
-  color: #d4d4d8;
+  color: var(--text-primary);
 }
 
 .empty-clips {
@@ -924,16 +923,16 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 0.65rem 0.75rem;
-  background: #27272a;
+  background: var(--surface-elevated);
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   cursor: pointer;
   transition: all 0.15s ease;
   flex-wrap: wrap;
 }
 
 .clip-card:hover {
-  background: #323236;
+  background: var(--surface-hover);
 }
 
 .clip-card.active {
@@ -948,7 +947,7 @@ onUnmounted(() => {
 .clip-card-title {
   font-size: 0.85rem;
   font-weight: 600;
-  color: white;
+  color: var(--text-primary);
   overflow: hidden;
   max-width: 100%;
   word-wrap: break-word;
@@ -959,7 +958,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.72rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   margin-top: 0.2rem;
 }
 
@@ -968,7 +967,7 @@ onUnmounted(() => {
 }
 
 .duration-badge {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--overlay-backdrop);
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   font-family: monospace;
@@ -983,7 +982,7 @@ onUnmounted(() => {
 .clip-card-btn {
   background: transparent;
   border: none;
-  color: #71717a;
+  color: var(--text-dim);
   cursor: pointer;
   padding: 0.25rem;
   border-radius: 4px;
@@ -994,13 +993,13 @@ onUnmounted(() => {
 }
 
 .duplicate-clip-btn:hover {
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.15);
+  color: var(--primary-blue);
+  background: var(--blue-tint);
 }
 
 .delete-clip-btn:hover {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger-color);
+  background: var(--danger-tint-subtle);
 }
 
 /* Studio Main */
@@ -1018,11 +1017,11 @@ onUnmounted(() => {
 
 .clip-title-input {
   width: 100%;
-  background: #27272a;
-  border: 1px solid #3f3f46;
-  border-radius: 6px;
+  background: var(--input-bg-color);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
   padding: 0.45rem 0.75rem;
-  color: white;
+  color: var(--text-primary);
   font-size: 0.9rem;
   box-sizing: border-box;
 }
@@ -1034,9 +1033,9 @@ onUnmounted(() => {
 
 /* Publish Card */
 .publish-card {
-  background: #18181b;
-  border: 1px solid #27272a;
-  border-radius: 12px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -1063,7 +1062,7 @@ onUnmounted(() => {
 .publish-heading {
   font-size: 1rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -1088,14 +1087,14 @@ onUnmounted(() => {
 .publish-field label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #a1a1aa;
+  color: var(--text-muted);
   text-align: left;
 }
 
 .publish-field :deep(.tag-input) {
-  background: #27272a;
-  border: 1px solid #3f3f46;
-  border-radius: 6px;
+  background: var(--input-bg-color);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
   min-height: 38px;
   box-sizing: border-box;
 }
@@ -1111,10 +1110,10 @@ onUnmounted(() => {
 
 .format-toggle-group {
   display: inline-flex;
-  background: #27272a;
-  border-radius: 6px;
+  background: var(--input-bg-color);
+  border-radius: var(--border-radius);
   padding: 2px;
-  border: 1px solid #3f3f46;
+  border: 1px solid var(--border-strong);
   width: fit-content;
 }
 
@@ -1125,18 +1124,18 @@ onUnmounted(() => {
   font-weight: 600;
   border: none;
   background: transparent;
-  color: #a1a1aa;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .format-toggle-btn:hover {
-  color: white;
+  color: var(--text-primary);
 }
 
 .format-toggle-btn.active {
   background: var(--primary-color);
-  color: white;
+  color: var(--button-text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
@@ -1145,7 +1144,7 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
-  border-top: 1px solid #27272a;
+  border-top: 1px solid var(--border-color);
   padding-top: 1rem;
   flex-wrap: wrap;
 }
@@ -1176,7 +1175,7 @@ onUnmounted(() => {
 .publish-format-label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #a1a1aa;
+  color: var(--text-muted);
 }
 
 .publish-option-label {
@@ -1184,13 +1183,13 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.82rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   cursor: pointer;
   user-select: none;
 }
 
 .publish-option-label:hover {
-  color: #e4e4e7;
+  color: var(--text-primary);
 }
 
 .publish-checkbox {
@@ -1215,29 +1214,29 @@ onUnmounted(() => {
   flex: 1 1 auto;
   white-space: nowrap;
   padding: 0.65rem 1.25rem;
-  background: #27272a;
-  color: #e4e4e7;
-  border: 1px solid #3f3f46;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
   font-size: 0.9rem;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .save-file-btn:hover:not(:disabled) {
-  background: #3f3f46;
-  color: #ffffff;
-  border-color: #52525b;
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  border-color: var(--text-dim);
   transform: translateY(-1px);
 }
 
 .save-file-btn:focus-visible:not(:disabled) {
-  outline: 2px solid var(--active-color, #38bdf8);
+  outline: 2px solid var(--active-color);
   outline-offset: 2px;
-  background: #3f3f46;
-  color: #ffffff;
-  border-color: #52525b;
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  border-color: var(--text-dim);
 }
 
 .save-file-btn:disabled {
@@ -1253,25 +1252,25 @@ onUnmounted(() => {
   white-space: nowrap;
   padding: 0.65rem 1.5rem;
   background: var(--primary-color);
-  color: white;
+  color: var(--button-text);
   font-size: 0.9rem;
   font-weight: 700;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   cursor: pointer;
   transition: all 0.15s ease;
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .publish-btn:hover:not(:disabled) {
-  background: #059669;
+  background: var(--primary-hover);
   transform: translateY(-1px);
 }
 
 .publish-btn:focus-visible:not(:disabled) {
-  outline: 2px solid var(--active-color, #10b981);
+  outline: 2px solid var(--active-color);
   outline-offset: 3px;
-  background: #059669;
+  background: var(--primary-hover);
   box-shadow: 0 4px 16px rgba(16, 185, 129, 0.5);
 }
 
@@ -1289,9 +1288,9 @@ onUnmounted(() => {
 
 /* Sound Segments Card */
 .segments-card {
-  background: #18181b;
-  border: 1px solid #27272a;
-  border-radius: 12px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
   padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
@@ -1310,10 +1309,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.75rem;
-  border-radius: 6px;
-  border: 1px dashed #3f3f46;
-  background: #27272a;
-  color: #d4d4d8;
+  border-radius: var(--border-radius);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -1321,9 +1320,9 @@ onUnmounted(() => {
 }
 
 .add-segment-btn:hover {
-  border-color: #71717a;
-  color: white;
-  background: #3f3f46;
+  border-color: var(--text-dim);
+  color: var(--text-primary);
+  background: var(--surface-hover);
 }
 
 .segments-list {
@@ -1337,9 +1336,9 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.5rem;
-  border-radius: 8px;
-  border: 1px solid rgba(63, 63, 70, 0.7);
-  background: rgba(24, 24, 27, 0.8);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+  background: var(--surface-subtle);
   cursor: grab;
 }
 
@@ -1357,7 +1356,7 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-family: monospace;
   font-weight: 700;
-  color: #71717a;
+  color: var(--text-dim);
   width: 1rem;
   text-align: center;
   user-select: none;
@@ -1366,11 +1365,11 @@ onUnmounted(() => {
 .segment-label-input {
   flex: 1;
   min-width: 0;
-  background: #27272a;
-  border: 1px solid #3f3f46;
+  background: var(--input-bg-color);
+  border: 1px solid var(--border-strong);
   border-radius: 5px;
   padding: 0.2rem 0.5rem;
-  color: white;
+  color: var(--text-primary);
   font-size: 0.78rem;
 }
 
@@ -1384,7 +1383,7 @@ onUnmounted(() => {
   border-radius: 5px;
   border: none;
   background: transparent;
-  color: #a1a1aa;
+  color: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -1394,8 +1393,8 @@ onUnmounted(() => {
 }
 
 .segment-remove-btn:hover {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger-color);
+  background: var(--danger-tint-subtle);
 }
 
 .segment-bottom-row {
@@ -1411,10 +1410,10 @@ onUnmounted(() => {
   width: 28px;
   height: 28px;
   padding: 0;
-  border-radius: 6px;
-  border: 1px solid #3f3f46;
-  background: #27272a;
-  color: #e4e4e7;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -1427,6 +1426,6 @@ onUnmounted(() => {
 .segment-play-btn.playing {
   background: var(--primary-color);
   border-color: var(--primary-color);
-  color: white;
+  color: var(--button-text);
 }
 </style>

@@ -318,7 +318,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  background: rgba(128, 128, 128, 0.25);
+  background: var(--pill-bg-hover);
   color: var(--text-color);
   border: none;
   cursor: pointer;
@@ -335,7 +335,7 @@ onUnmounted(() => {
 .help-button:hover,
 .help-button.active {
   background: var(--active-color);
-  color: #fff;
+  color: var(--overlay-text-bright);
   transform: scale(1.08);
 }
 
@@ -395,7 +395,7 @@ onUnmounted(() => {
 }
 
 .tip-row:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--overlay-hover);
 }
 
 .tip-badges {
@@ -409,7 +409,7 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.15rem 0.45rem;
-  background: rgba(35, 164, 89, 0.16);
+  background: var(--primary-tint);
   color: var(--active-color);
   border: 1px solid rgba(35, 164, 89, 0.35);
   border-radius: 4px;
@@ -462,7 +462,7 @@ onUnmounted(() => {
   font-family: monospace;
   font-size: 0.65rem;
   padding: 0.1rem 0.3rem;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--overlay-active);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 3px;
   color: var(--text-color);
@@ -489,7 +489,7 @@ onUnmounted(() => {
   font-weight: 500;
   color: var(--text-placeholder-color, #888);
   padding: 0.25rem 0.55rem;
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--overlay-active);
   border-radius: 9999px;
   white-space: nowrap;
 }
@@ -533,12 +533,12 @@ onUnmounted(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #71717a;
+  background: var(--text-dim);
   transition: background-color 0.3s;
 }
 
 .status-dot.online {
-  background: #22c55e;
-  box-shadow: 0 0 6px #22c55e;
+  background: var(--primary-color);
+  box-shadow: 0 0 6px var(--primary-color);
 }
 </style>

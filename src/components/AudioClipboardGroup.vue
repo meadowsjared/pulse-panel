@@ -255,9 +255,9 @@ defineEmits<{
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: #09090b;
-  border: 1px solid #27272a;
-  border-radius: 6px;
+  background: var(--surface-base);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
   padding: 2px 3px;
   flex-wrap: wrap;
   max-width: 100%;
@@ -279,15 +279,15 @@ defineEmits<{
   background: transparent;
   border: 1px solid transparent;
   border-radius: 4px;
-  color: #a1a1aa;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 0.12s ease;
   user-select: none;
 }
 
 .clip-action-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .clip-action-btn:active:not(:disabled) {
@@ -300,29 +300,29 @@ defineEmits<{
 }
 
 .delete-action-btn:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
+  background: var(--danger-tint);
+  color: var(--danger-light);
   border-color: rgba(239, 68, 68, 0.3);
 }
 
 .in-out-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--overlay-hover);
 }
 
 .fade-in-btn:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.15);
+  background: var(--blue-tint);
   border-color: rgba(56, 189, 248, 0.3);
 }
 
 .fade-out-btn:hover:not(:disabled) {
-  background: rgba(245, 158, 11, 0.15);
+  background: var(--warning-tint);
   border-color: rgba(245, 158, 11, 0.3);
 }
 
 .clip-action-sep {
   width: 1px;
   height: 14px;
-  background: #27272a;
+  background: var(--border-color);
   margin: 0 2px;
 }
 </style>

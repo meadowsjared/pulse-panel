@@ -169,10 +169,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.65rem;
-  background: var(--input-bg-color, #27272a);
-  border: 1px solid var(--border-color, #3f3f46);
+  background: var(--input-bg-color);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  color: #e4e4e7;
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -181,15 +181,15 @@ onUnmounted(() => {
 }
 
 .quick-clip-btn:hover:not(:disabled) {
-  background: #3f3f46;
-  border-color: #71717a;
+  background: var(--surface-hover);
+  border-color: var(--text-dim);
   transform: translateY(-1px);
 }
 
 .quick-clip-btn.active {
   background: var(--primary-color);
-  border-color: 1px solid var(--primary-accent);
-  color: white;
+  border-color: var(--primary-color);
+  color: var(--button-text);
 }
 
 .quick-clip-btn:disabled {
@@ -202,10 +202,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.45rem;
   padding: 0.4rem 0.75rem;
-  background: #dc2626;
-  border: 1px solid #ef4444;
+  background: var(--danger-color);
+  border: 1px solid var(--danger-color);
   border-radius: 8px;
-  color: white;
+  color: var(--button-text);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -216,7 +216,7 @@ onUnmounted(() => {
 .live-dot {
   width: 8px;
   height: 8px;
-  background-color: white;
+  background-color: var(--overlay-text-bright);
   border-radius: 50%;
   display: inline-block;
   animation: blink 1s infinite;
@@ -249,8 +249,8 @@ onUnmounted(() => {
   top: calc(100% + 8px);
   left: 0;
   width: 220px;
-  background: #18181b;
-  border: 1px solid #3f3f46;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
   padding: 0.85rem;
   box-shadow:
@@ -274,7 +274,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--border-color);
   padding-bottom: 0.4rem;
 }
 
@@ -286,10 +286,10 @@ onUnmounted(() => {
 .preset-btn {
   flex: 1;
   padding: 0.5rem 0.25rem;
-  background: #27272a;
-  border: 1px solid #3f3f46;
-  border-radius: 6px;
-  color: #d4d4d8;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -332,17 +332,17 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
   font-size: 0.7rem;
-  color: #71717a;
+  color: var(--text-dim);
 }
 
 .tip-kbd {
   font-family: monospace;
   font-size: 0.65rem;
   padding: 0.1rem 0.3rem;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--border-subtle);
+  border: 1px solid var(--border-strong);
   border-radius: 3px;
-  color: #e4e4e7;
+  color: var(--text-primary);
 }
 
 .tips-fade-enter-active,

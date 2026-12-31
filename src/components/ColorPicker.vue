@@ -191,14 +191,14 @@ onUnmounted(() => {
 .color-swatch {
   width: 64px;
   height: 32px;
-  border: 2px solid #ccc;
+  border: 2px solid var(--border-strong);
   border-radius: 4px;
   cursor: pointer;
   transition: border-color 0.2s;
 }
 
 .color-swatch:hover {
-  border-color: #999;
+  border-color: var(--text-primary);
 }
 </style>
 

@@ -2581,14 +2581,13 @@ defineExpose({
 /* Waveform Container */
 .waveform-container {
   --slide-duration: 0.28s;
-  --border-radius: 8px;
   --speaker-sound-in-duration: 0.98s;
   --speaker-sound-out-duration: 0.68s;
   --mic-sound-in-duration: 0.35s;
   --mic-sound-out-duration: 0.3s;
-  background: #18181b;
-  border: 1px solid #27272a;
-  border-radius: 12px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
   padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
@@ -2604,7 +2603,7 @@ defineExpose({
   align-items: center;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #e4e4e7;
+  color: var(--text-primary);
   gap: 0.25rem;
   flex-wrap: wrap;
   align-content: start;
@@ -2621,9 +2620,9 @@ defineExpose({
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--primary-color);
   border: none;
-  color: white;
+  color: var(--button-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2632,22 +2631,22 @@ defineExpose({
 }
 
 .play-btn:hover:not(:disabled) {
-  background: #059669;
+  background: var(--primary-hover);
   transform: scale(1.05);
 }
 
 .play-btn:focus-visible {
-  outline: 2px solid var(--active-color, #10b981);
+  outline: 2px solid var(--active-color);
   outline-offset: 3px;
   transform: scale(1.05);
 }
 
 .play-btn.playing {
-  background: #f59e0b;
+  background: var(--accent-color);
 }
 
 .play-btn.playing:focus-visible {
-  outline-color: #f59e0b;
+  outline-color: var(--accent-color);
 }
 
 .play-btn:disabled {
@@ -2660,9 +2659,9 @@ defineExpose({
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #27272a;
-  border: 1px solid #3f3f46;
-  color: #d4d4d8;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2671,15 +2670,15 @@ defineExpose({
 }
 
 .stop-btn:hover:not(:disabled) {
-  background: #3f3f46;
-  color: white;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .stop-btn:focus-visible {
-  outline: 2px solid var(--active-color, #38bdf8);
+  outline: 2px solid var(--active-color);
   outline-offset: 3px;
-  background: #3f3f46;
-  color: white;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .stop-btn:disabled {
@@ -2690,7 +2689,7 @@ defineExpose({
 .time-readout {
   font-family: monospace;
   font-size: 0.85rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   min-width: 100px;
 }
 
@@ -2703,8 +2702,8 @@ defineExpose({
 }
 
 .time-readout.clickable:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #38bdf8;
+  background: var(--border-subtle);
+  color: var(--primary-blue-light);
 }
 
 .time-readout.clickable:focus-visible {
@@ -2714,7 +2713,7 @@ defineExpose({
 
 .time-readout.clickable:active {
   transform: scale(0.96);
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--overlay-active);
 }
 
 .waveform-title {
@@ -2723,7 +2722,7 @@ defineExpose({
   gap: 0.45rem;
   font-size: 0.76rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-left: auto;
@@ -2750,7 +2749,7 @@ defineExpose({
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #71717a;
+  color: var(--text-dim);
   line-height: 1;
   padding-left: 2px;
 }
@@ -2760,9 +2759,9 @@ defineExpose({
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  background: #09090b;
-  border: 1px solid #27272a;
-  border-radius: 6px;
+  background: var(--surface-base);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
   padding: 2px;
   gap: 2px;
   width: 100%;
@@ -2794,12 +2793,12 @@ defineExpose({
 }
 
 .track-segmented-group.target-both {
-  border-color: #3f3f46;
+  border-color: var(--border-strong);
 }
 
 .track-segmented-group.target-both .segment-indicator {
-  background: #3f3f46;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-hover);
+  border: 1px solid var(--border-subtle);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
@@ -2809,7 +2808,7 @@ defineExpose({
 }
 
 .track-segmented-group.target-mic .segment-indicator {
-  background: rgba(56, 189, 248, 0.22);
+  background: var(--blue-tint);
   border: 1px solid rgba(56, 189, 248, 0.55);
   box-shadow:
     0 0 10px rgba(56, 189, 248, 0.25),
@@ -2822,7 +2821,7 @@ defineExpose({
 }
 
 .track-segmented-group.target-input .segment-indicator {
-  background: rgba(52, 211, 153, 0.22);
+  background: var(--primary-tint);
   border: 1px solid rgba(52, 211, 153, 0.55);
   box-shadow:
     0 0 10px rgba(52, 211, 153, 0.25),
@@ -2841,7 +2840,7 @@ defineExpose({
   background: transparent;
   border: 1px solid transparent;
   border-radius: 4px;
-  color: #a1a1aa;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -2853,8 +2852,8 @@ defineExpose({
 }
 
 .segment-btn:hover:not(.active) {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  background: var(--overlay-subtle);
 }
 
 .segment-btn:active {
@@ -2862,15 +2861,15 @@ defineExpose({
 }
 
 .segment-btn.active {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .segment-btn.mic-segment.active {
-  color: #38bdf8;
+  color: var(--primary-blue-light);
 }
 
 .segment-btn.input-segment.active {
-  color: #34d399;
+  color: var(--primary-color-gradient-light);
 }
 
 /* Waveform Body & Left Track Controls Gutter */
@@ -2894,13 +2893,13 @@ defineExpose({
   justify-content: center;
   gap: 0.5rem;
   padding: 1.25rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-muted);
   font-size: 0.82rem;
   text-align: center;
   width: 100%;
-  background: #09090b;
-  border: 1px solid #27272a;
-  border-radius: 8px;
+  background: var(--surface-base);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
   box-sizing: border-box;
 }
 
@@ -2908,22 +2907,22 @@ defineExpose({
   width: 60%;
   max-width: 220px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--border-subtle);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .waveform-progress-bar-fill {
   height: 100%;
-  background: #10b981;
+  background: var(--primary-color);
   transition: width 0.2s ease;
 }
 
 .waveform-retry-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 0.35rem;
-  color: #fff;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
   font-size: 0.78rem;
   padding: 0.3rem 0.75rem;
   cursor: pointer;
@@ -2931,11 +2930,11 @@ defineExpose({
 }
 
 .waveform-retry-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--surface-hover);
 }
 
 .waveform-retry-btn:focus-visible {
-  outline: 2px solid var(--active-color, #38bdf8);
+  outline: 2px solid var(--active-color);
   outline-offset: 2px;
 }
 </style>

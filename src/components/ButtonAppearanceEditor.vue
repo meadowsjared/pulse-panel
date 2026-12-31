@@ -173,9 +173,9 @@ function onToggleHideTitle(e: Event) {
   width: 88px;
   height: 80px;
   overflow: hidden;
-  background-color: var(--button-color, #23a459);
-  color: var(--text-color, #ffffff);
-  border-radius: 0.313rem;
+  background-color: var(--button-color);
+  color: var(--text-color);
+  border-radius: var(--border-radius);
   background-size: cover;
   background-position: center;
   display: flex;
@@ -206,7 +206,7 @@ function onToggleHideTitle(e: Event) {
 }
 
 .sound-button-preview-wrapper .sound-button.has-image .button-title {
-  color: white;
+  color: var(--overlay-text-bright);
   --opacity: 0.3;
   text-shadow:
     0px 0px 8px rgba(0, 0, 0, var(--opacity)),
@@ -248,7 +248,7 @@ function onToggleHideTitle(e: Event) {
 }
 
 .color-swatch:focus-visible {
-  outline: 2px solid var(--active-color, #38bdf8);
+  outline: 2px solid var(--active-color);
   outline-offset: 2px;
   transform: scale(1.15);
 }

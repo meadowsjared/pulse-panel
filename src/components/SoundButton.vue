@@ -291,7 +291,7 @@ function handleFileDrop(isNewSound: boolean, event: DragEvent) {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-backdrop);
   animation: play-progress var(--sound-duration) linear forwards;
 }
 
@@ -315,7 +315,7 @@ function handleFileDrop(isNewSound: boolean, event: DragEvent) {
 }
 
 .sound-button.has-image {
-  color: white;
+  color: var(--overlay-text-bright);
   --opacity: 0.3;
   text-shadow:
     0px 0px 8px rgba(0, 0, 0, var(--opacity)),

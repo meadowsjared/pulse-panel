@@ -524,8 +524,8 @@ onUnmounted(() => {
   left: 0;
   min-width: 230px;
   max-width: 100%;
-  background-color: #18181b;
-  border: 1px solid #3f3f46;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   box-shadow:
     0 14px 32px rgba(0, 0, 0, 0.95),
@@ -555,7 +555,7 @@ onUnmounted(() => {
   border-radius: 6px;
   background: transparent;
   border: none;
-  color: #d4d4d8;
+  color: var(--text-primary);
   font-size: 0.825rem;
   cursor: pointer;
   text-align: left;
@@ -567,14 +567,14 @@ onUnmounted(() => {
 .suggestion-item:hover,
 .suggestion-item.is-selected,
 .suggestion-item:focus-visible {
-  background-color: #27272a;
-  color: #ffffff;
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
   outline: none;
 }
 
 .suggestion-item.is-top-match:not(.is-selected) {
-  background-color: rgba(39, 39, 42, 0.5);
-  color: #ffffff;
+  background-color: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .suggestion-avatar {
@@ -591,7 +591,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #71717a;
+  color: var(--text-dim);
   font-weight: 700;
   font-size: 0.75rem;
   flex-shrink: 0;
@@ -602,16 +602,16 @@ onUnmounted(() => {
 }
 
 .matched-text {
-  color: #34d399;
+  color: var(--primary-color);
   font-weight: 700;
 }
 
 .suggestion-count {
   font-size: 0.68rem;
   padding: 1px 6px;
-  background: #27272a;
+  background: var(--surface-elevated);
   border-radius: 10px;
-  color: #a1a1aa;
+  color: var(--text-muted);
   margin-left: 4px;
   flex-shrink: 0;
 }
@@ -619,9 +619,9 @@ onUnmounted(() => {
 .tab-badge {
   font-size: 0.65rem;
   padding: 1px 5px;
-  background: rgba(16, 185, 129, 0.15);
+  background: var(--primary-tint);
   border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #6ee7b7;
+  color: var(--accent-text-color);
   border-radius: 4px;
   margin-left: 4px;
   flex-shrink: 0;
@@ -633,19 +633,19 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 4px 8px;
-  background: #141416;
-  border-top: 1px solid #27272a;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border-color);
   font-size: 0.68rem;
-  color: #71717a;
+  color: var(--text-dim);
 }
 
 .autocomplete-footer kbd {
-  background: #27272a;
-  border: 1px solid #3f3f46;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
   border-radius: 3px;
   padding: 0.5px 3.5px;
   font-size: 0.65rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   font-family: monospace;
 }
 
@@ -664,8 +664,8 @@ onUnmounted(() => {
 
 .tag-context-menu {
   position: fixed;
-  background-color: #18181b;
-  border: 1px solid #3f3f46;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 0.35rem;
   box-shadow:
@@ -683,8 +683,8 @@ onUnmounted(() => {
   padding: 0.25rem 0.5rem 0.35rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #a1a1aa;
-  border-bottom: 1px solid #27272a;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
   margin-bottom: 0.2rem;
 }
 
@@ -697,7 +697,7 @@ onUnmounted(() => {
   background: transparent;
   border: none;
   border-radius: 5px;
-  color: #f4f4f5;
+  color: var(--text-primary);
   font-size: 0.8rem;
   cursor: pointer;
   text-align: left;
@@ -708,14 +708,14 @@ onUnmounted(() => {
 
 .tag-menu-item:hover,
 .tag-menu-item:focus-visible {
-  background-color: #27272a;
-  color: #ffffff;
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
   outline: none;
 }
 
 .tag-menu-item:active {
-  background-color: #23a459;
-  color: #ffffff;
+  background-color: var(--primary-color);
+  color: var(--button-text);
 }
 
 .tag-menu-fade-enter-active,
@@ -748,13 +748,13 @@ onUnmounted(() => {
 }
 
 .remove-button:hover {
-  background-color: rgba(0, 0, 0, 0.18);
+  background-color: var(--overlay-active);
 }
 
 .remove-button:focus-visible {
-  outline: 2px solid var(--active-color, #ef4444);
-  background-color: rgba(239, 68, 68, 0.35);
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+  outline: 2px solid var(--active-color, var(--danger-color));
+  background-color: var(--danger-tint-strong);
+  box-shadow: 0 0 0 2px var(--danger-tint-strong);
 }
 
 .text-input {

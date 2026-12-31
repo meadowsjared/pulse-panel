@@ -477,7 +477,7 @@ defineExpose({
   height: 100%;
   width: 100%;
   min-height: 0;
-  background: #18181b;
+  background: var(--surface-panel);
   overflow: hidden;
   text-align: left;
 }
@@ -516,10 +516,10 @@ defineExpose({
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #111;
+  background: var(--surface-base);
   border-radius: 0.5rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -543,9 +543,9 @@ defineExpose({
   justify-content: center;
   width: 24px;
   height: 24px;
-  background: rgba(18, 18, 20, 0.8);
+  background: var(--overlay-dark);
   backdrop-filter: blur(4px);
-  color: #34d399;
+  color: var(--primary-color-gradient-light);
   border-radius: 0.35rem;
   z-index: 2;
   pointer-events: none;
@@ -570,8 +570,8 @@ defineExpose({
   position: absolute;
   bottom: 0.3rem;
   right: 0.3rem;
-  background: rgba(0, 0, 0, 0.85);
-  color: #fff;
+  background: var(--overlay-darker);
+  color: var(--overlay-text-bright);
   font-size: 0.68rem;
   font-weight: 600;
   padding: 0.1rem 0.35rem;
@@ -584,7 +584,7 @@ defineExpose({
   align-items: center !important;
   gap: 0.45rem !important;
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--text-color);
   cursor: pointer;
   margin: 0 !important;
   padding: 0 !important;
@@ -600,8 +600,8 @@ defineExpose({
   flex-direction: column;
   gap: 0.3rem;
   padding: 0.45rem 0.55rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--overlay-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 0.4rem;
 }
 
@@ -615,14 +615,14 @@ defineExpose({
 .frame-scrubber-label {
   font-size: 0.7rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-muted);
 }
 
 .frame-scrubber-time-btn {
   font-size: 0.7rem;
   font-family: monospace;
-  color: #34d399;
-  background: rgba(52, 211, 153, 0.1);
+  color: var(--primary-color-gradient-light);
+  background: var(--primary-tint-subtle);
   border: 1px solid rgba(52, 211, 153, 0.25);
   border-radius: 0.25rem;
   padding: 0.08rem 0.35rem;
@@ -631,7 +631,7 @@ defineExpose({
 }
 
 .frame-scrubber-time-btn:hover {
-  background: rgba(52, 211, 153, 0.2);
+  background: var(--primary-tint);
   border-color: rgba(52, 211, 153, 0.5);
 }
 
@@ -639,9 +639,9 @@ defineExpose({
   width: 64px;
   font-size: 0.7rem;
   font-family: monospace;
-  color: #fff;
-  background: #18181b;
-  border: 1px solid #34d399;
+  color: var(--text-primary);
+  background: var(--input-bg-color);
+  border: 1px solid var(--primary-color-gradient-light);
   border-radius: 0.25rem;
   padding: 0.08rem 0.3rem;
   text-align: right;
@@ -651,7 +651,7 @@ defineExpose({
 .frame-scrubber-slider {
   width: 100%;
   cursor: pointer;
-  accent-color: #23a459;
+  accent-color: var(--primary-color);
 }
 
 .frame-sync-btn {
@@ -660,15 +660,15 @@ defineExpose({
   font-size: 0.68rem;
   font-weight: 600;
   border-radius: 0.3rem;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.8);
+  background: var(--overlay-hover);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-color);
   cursor: pointer;
 }
 
 .frame-sync-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: var(--overlay-active);
+  color: var(--text-primary);
 }
 
 /* Right Column: Sound Title & Tags */
@@ -693,7 +693,7 @@ defineExpose({
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-muted);
   text-align: left;
   display: block;
   margin: 0;
@@ -702,12 +702,12 @@ defineExpose({
 
 .field-input {
   width: 100%;
-  background: #121214;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.45rem;
+  background: var(--input-bg-color);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
   padding: 0.45rem 0.65rem;
   font-size: 0.85rem;
-  color: #fff;
+  color: var(--text-primary);
   outline: none;
   transition:
     border-color 0.15s,
@@ -715,14 +715,14 @@ defineExpose({
 }
 
 .field-input:focus {
-  border-color: #23a459;
+  border-color: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(35, 164, 89, 0.2);
 }
 
 .field-group :deep(.tag-input) {
-  background: #121214;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.45rem;
+  background: var(--input-bg-color);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
   min-height: 38px;
   padding: 0.25rem 0.45rem;
   transition:
@@ -731,7 +731,7 @@ defineExpose({
 }
 
 .field-group :deep(.tag-input:focus-within) {
-  border-color: #23a459;
+  border-color: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(35, 164, 89, 0.2);
   outline: none;
 }
@@ -755,20 +755,20 @@ defineExpose({
 
 .progress-text {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-color);
 }
 
 .progress-bar-bg {
   width: 100%;
   height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--overlay-hover);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: #23a459;
+  background: var(--primary-color);
   transition: width 0.25s ease;
 }
 
@@ -780,10 +780,10 @@ defineExpose({
 }
 
 .btn-cancel {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 0.45rem;
-  color: #e0e0e0;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 500;
   padding: 0.45rem 1rem;
@@ -792,25 +792,25 @@ defineExpose({
 }
 
 .btn-cancel:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .btn-cancel:focus-visible:not(:disabled) {
-  outline: 2px solid var(--active-color, #38bdf8);
+  outline: 2px solid var(--active-color);
   outline-offset: 2px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .btn-add-sound {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  background: #23a459;
+  background: var(--primary-color);
   border: none;
-  border-radius: 0.45rem;
-  color: #fff;
+  border-radius: var(--border-radius);
+  color: var(--button-text);
   font-size: 0.85rem;
   font-weight: 600;
   padding: 0.45rem 1.15rem;
@@ -820,14 +820,14 @@ defineExpose({
 }
 
 .btn-add-sound:hover:not(:disabled) {
-  background: #2bb965;
+  background: var(--primary-hover);
   box-shadow: 0 2px 12px rgba(35, 164, 89, 0.55);
 }
 
 .btn-add-sound:focus-visible:not(:disabled) {
-  outline: 2px solid var(--active-color, #23a459);
+  outline: 2px solid var(--active-color);
   outline-offset: 2px;
-  background: #2bb965;
+  background: var(--primary-hover);
   box-shadow: 0 2px 14px rgba(35, 164, 89, 0.65);
 }
 
@@ -844,7 +844,7 @@ defineExpose({
   min-width: 14rem;
   height: 2.25rem;
   border-radius: 0.45rem;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--overlay-subtle);
   border: 1px solid rgba(16, 185, 129, 0.35);
   overflow: hidden;
   user-select: none;
@@ -867,7 +867,7 @@ defineExpose({
   align-items: center;
   gap: 0.5rem;
   padding: 0 0.85rem;
-  color: #a7f3d0;
+  color: var(--accent-text-color);
   font-size: 0.82rem;
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);

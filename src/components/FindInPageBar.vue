@@ -290,9 +290,9 @@ defineExpose({
   z-index: 50;
   display: flex;
   align-items: center;
-  background: #18181b;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--border-radius);
   padding: 0.2rem 0.35rem 0.2rem 0.55rem;
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.85),
@@ -312,24 +312,24 @@ defineExpose({
   background: transparent;
   border: none;
   outline: none;
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-family: inherit;
   padding: 0 0.25rem;
 }
 
 .find-bar-input::placeholder {
-  color: #71717a;
+  color: var(--text-dim);
 }
 
 .find-bar-input::selection {
-  background: #0078d4;
-  color: #ffffff;
+  background: var(--primary-blue);
+  color: var(--button-text);
 }
 
 .find-bar-count {
   font-size: 0.76rem;
-  color: #a1a1aa;
+  color: var(--text-muted);
   padding: 0 0.45rem;
   min-width: 2.2rem;
   text-align: center;
@@ -339,13 +339,13 @@ defineExpose({
 }
 
 .find-bar-count.no-matches {
-  color: #f87171;
+  color: var(--danger-color);
 }
 
 .find-bar-divider {
   width: 1px;
   height: 1rem;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--overlay-active);
   margin: 0 0.25rem;
 }
 
@@ -358,19 +358,19 @@ defineExpose({
   background: transparent;
   border: none;
   border-radius: 4px;
-  color: #a1a1aa;
+  color: var(--text-muted);
   cursor: pointer;
   padding: 0;
   transition: all 0.12s ease;
 }
 
 .find-bar-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .find-bar-btn:active:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--overlay-strong);
 }
 
 .find-bar-btn:disabled {
