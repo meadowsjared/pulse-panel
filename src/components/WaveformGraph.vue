@@ -2346,7 +2346,7 @@ defineExpose({
   position: absolute;
   top: 0;
   bottom: 0;
-  background: var(--overlay-dark);
+  background: var(--waveform-dim-overlay);
   pointer-events: none;
 }
 
@@ -2373,7 +2373,7 @@ defineExpose({
   left: 0;
   width: 100%;
   border-radius: 0 var(--border-radius) var(--border-radius) 0;
-  background: var(--overlay-dark);
+  background: var(--waveform-dim-overlay);
   pointer-events: none;
   z-index: 1;
   transition: height var(--slide-duration, 0.28s) cubic-bezier(0.4, 0, 0.2, 1);
@@ -2503,7 +2503,7 @@ defineExpose({
   bottom: 0;
   width: 2px;
   transform: translateX(-50%);
-  background: var(--overlay-text-bright);
+  background: var(--text-primary);
   box-shadow:
     0 0 6px rgba(255, 255, 255, 0.9),
     0 0 12px rgba(56, 189, 248, 0.6);
@@ -2517,7 +2517,7 @@ defineExpose({
   left: -7px;
   width: 16px;
   height: 16px;
-  background: var(--overlay-text-bright);
+  background: var(--text-primary);
   clip-path: polygon(50% 0%, 100% 60%, 100% 100%, 0% 100%, 0% 60%);
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
   cursor: ew-resize;

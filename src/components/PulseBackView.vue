@@ -936,7 +936,7 @@ onUnmounted(() => {
 }
 
 .clip-card.active {
-  background: var(--primary-color-50);
+  background: var(--primary-surface-active);
   border-color: var(--primary-color);
 }
 

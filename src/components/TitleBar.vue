@@ -45,7 +45,7 @@ const close = () => {
   justify-content: space-between;
   align-items: start;
   background-color: var(--title-bar-bg-color);
-  color: var(--alt-bright-text-color);
+  color: var(--text-primary);
   padding: 0 0 0 1rem;
   -webkit-app-region: drag;
 }
