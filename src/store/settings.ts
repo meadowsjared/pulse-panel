@@ -42,6 +42,7 @@ interface State {
   quickTagsAr?: LabelActive[]
   invertQuickTags: boolean
   selectedMicrophoneId: string | null
+  selectedMicrophoneLabel: string | null
   microphoneVolume: number
   microphoneMuted: boolean
   cableOutputVolume: number
@@ -50,6 +51,7 @@ interface State {
   pulse_back_default_duration: number
   pulse_back_buffer_length: number
   pulse_back_input_device: string | null
+  pulse_back_input_device_label: string | null
   pulse_back_volume: number
   pulse_back_muted: boolean
   pulse_back_sync_offset_ms: number
@@ -165,7 +167,13 @@ const Boolean_Settings_Keys = [
 ] as const
 type BooleanSettings = (typeof Boolean_Settings_Keys)[number]
 
-const String_Settings_Keys = ['selectedMicrophoneId', 'pulse_back_input_device', 'browser_homepage'] as const
+const String_Settings_Keys = [
+  'selectedMicrophoneId',
+  'selectedMicrophoneLabel',
+  'pulse_back_input_device',
+  'pulse_back_input_device_label',
+  'browser_homepage',
+] as const
 type StringSettings = (typeof String_Settings_Keys)[number]
 
 const Array_String_Settings_Keys = ['ptt_hotkey', 'stop_hotkey', 'pulse_back_hotkey'] as const
@@ -480,6 +488,7 @@ export const useSettingsStore = defineStore('settings', {
     invertQuickTags: false,
     windowSize: [],
     selectedMicrophoneId: null,
+    selectedMicrophoneLabel: null,
     microphoneVolume: 1,
     microphoneMuted: false,
     cableOutputVolume: 1,
@@ -488,6 +497,7 @@ export const useSettingsStore = defineStore('settings', {
     pulse_back_default_duration: 30,
     pulse_back_buffer_length: 120,
     pulse_back_input_device: null,
+    pulse_back_input_device_label: null,
     pulse_back_volume: 1,
     pulse_back_muted: false,
     pulse_back_sync_offset_ms: 100,
@@ -606,9 +616,15 @@ export const useSettingsStore = defineStore('settings', {
       else if (this._isNumberSettings(key) && typeof value === 'number') return (this[key] = value)
       else if (this._isStringSettings(key) && (typeof value === 'string' || value === null)) {
         if (key === 'selectedMicrophoneId') return (this.selectedMicrophoneId = value)
+        if (key === 'selectedMicrophoneLabel') {
+          return (this.selectedMicrophoneLabel = typeof value === 'string' && value.length > 0 ? value : null)
+        }
         if (key === 'pulse_back_input_device') {
           const deviceId = typeof value === 'string' && value.length > 0 ? value : null
           return (this.pulse_back_input_device = deviceId)
+        }
+        if (key === 'pulse_back_input_device_label') {
+          return (this.pulse_back_input_device_label = typeof value === 'string' && value.length > 0 ? value : null)
         }
         if (key === 'browser_homepage') return (this.browser_homepage = value ?? 'https://www.youtube.com')
       } else if (this._isArrayNumberSettings(key) && this._isArrayNumber(value)) return (this[key] = value)
@@ -616,7 +632,11 @@ export const useSettingsStore = defineStore('settings', {
         return (this[key] = value.map(item =>
           typeof item === 'string'
             ? { deviceId: item, volume: 1 }
-            : { deviceId: item.deviceId, volume: typeof item.volume === 'number' ? item.volume : 1 }
+            : {
+                deviceId: item.deviceId,
+                volume: typeof item.volume === 'number' ? item.volume : 1,
+                ...(item.label ? { label: item.label } : {}),
+              }
         ))
       } else if (this._isArrayStringSettings(key) && this._isArrayString(value)) return (this[key] = value)
       else if (this._isArrayLabelActiveSettings(key) && this._isLabelActiveArray(value)) return (this[key] = value)
@@ -800,6 +820,8 @@ export const useSettingsStore = defineStore('settings', {
                 pulseBackStore.startBuffer(this.selectedMicrophoneId, this.pulse_back_input_device)
               }
             } catch {}
+          } else if (key === 'selectedMicrophoneLabel') {
+            this.selectedMicrophoneLabel = typeof value === 'string' && value.length > 0 ? value : null
           } else if (key === 'pulse_back_input_device') {
             this.pulse_back_input_device = typeof value === 'string' && value.length > 0 ? value : null
             try {
@@ -808,6 +830,8 @@ export const useSettingsStore = defineStore('settings', {
                 pulseBackStore.startBuffer(this.selectedMicrophoneId, this.pulse_back_input_device)
               }
             } catch {}
+          } else if (key === 'pulse_back_input_device_label') {
+            this.pulse_back_input_device_label = typeof value === 'string' && value.length > 0 ? value : null
           } else if (key === 'browser_homepage') {
             this.browser_homepage = value ?? 'https://www.youtube.com'
             if (!this.browser_homepage || !this.browser_homepage.trim()) {
@@ -1016,7 +1040,12 @@ export const useSettingsStore = defineStore('settings', {
      */
     async saveOutputDevices(): Promise<void> {
       const electron = window.electron
-      await electron?.saveDBSetting('outputDevices', toCloneable(this.outputDevices))
+      const withLabels = this.outputDevices.map(entry => {
+        const matched = this.allOutputDevices.find(d => d.deviceId === entry.deviceId)
+        return matched?.label ? { ...entry, label: matched.label } : entry
+      })
+      this.outputDevices = withLabels
+      await electron?.saveDBSetting('outputDevices', toCloneable(withLabels))
     },
     /**
      * Toggle the mute state
@@ -1059,6 +1088,34 @@ export const useSettingsStore = defineStore('settings', {
       // Voicemeeter outputs (e.g. "VoiceMeeter Input") remain visible and usable for monitoring
       const physicalOutputs = allOutputs.filter(device => !isVirtualCableOutput(device.label))
       this.allOutputDevices = physicalOutputs
+
+      // Reconcile outputDevices if Chromium regenerated deviceId hashes (e.g. across updates or dev/prod origins)
+      if (this.outputDevices.length > 0 && physicalOutputs.length > 0) {
+        let outputDevicesChanged = false
+        const reconciled = this.outputDevices.map(entry => {
+          const byId = physicalOutputs.find(d => d.deviceId === entry.deviceId)
+          if (byId) {
+            if (byId.label && entry.label !== byId.label) {
+              outputDevicesChanged = true
+              return { ...entry, label: byId.label }
+            }
+            return entry
+          }
+          if (entry.label) {
+            const byLabel = physicalOutputs.find(d => d.label === entry.label)
+            if (byLabel) {
+              outputDevicesChanged = true
+              return { ...entry, deviceId: byLabel.deviceId }
+            }
+          }
+          return entry
+        })
+        if (outputDevicesChanged) {
+          this.outputDevices = reconciled
+          await window.electron?.saveDBSetting('outputDevices', toCloneable(reconciled))
+        }
+      }
+
       return physicalOutputs
     },
     /**
@@ -1072,10 +1129,53 @@ export const useSettingsStore = defineStore('settings', {
       // Filter out only the virtual cable output endpoint, preserving Voicemeeter mics
       const physicalInputs = allInputs.filter(device => !isVirtualCableInput(device.label))
       this.allInputDevices = physicalInputs.length > 0 ? physicalInputs : allInputs
-      if (!this.selectedMicrophoneId && this.allInputDevices.length > 0) {
-        this.selectedMicrophoneId = this.allInputDevices[0].deviceId
-        await this.saveSetting('selectedMicrophoneId', this.selectedMicrophoneId)
+
+      // Reconcile selectedMicrophoneId by label if Chromium regenerated deviceId hashes
+      if (this.allInputDevices.length > 0) {
+        const micById = this.selectedMicrophoneId
+          ? this.allInputDevices.find(d => d.deviceId === this.selectedMicrophoneId)
+          : undefined
+        if (micById) {
+          if (micById.label && this.selectedMicrophoneLabel !== micById.label) {
+            this.selectedMicrophoneLabel = micById.label
+            await this.saveSetting('selectedMicrophoneLabel', micById.label)
+          }
+        } else if (this.selectedMicrophoneLabel) {
+          const micByLabel = this.allInputDevices.find(d => d.label === this.selectedMicrophoneLabel)
+          if (micByLabel) {
+            this.selectedMicrophoneId = micByLabel.deviceId
+            await this.saveSetting('selectedMicrophoneId', micByLabel.deviceId)
+          }
+        }
+
+        if (!this.selectedMicrophoneId) {
+          const firstMic = this.allInputDevices[0]
+          this.selectedMicrophoneId = firstMic.deviceId
+          await this.saveSetting('selectedMicrophoneId', firstMic.deviceId)
+          if (firstMic.label) {
+            this.selectedMicrophoneLabel = firstMic.label
+            await this.saveSetting('selectedMicrophoneLabel', firstMic.label)
+          }
+        }
+
+        // Reconcile pulse_back_input_device by label if Chromium regenerated deviceId hashes
+        const pbById = this.pulse_back_input_device
+          ? this.allInputDevices.find(d => d.deviceId === this.pulse_back_input_device)
+          : undefined
+        if (pbById) {
+          if (pbById.label && this.pulse_back_input_device_label !== pbById.label) {
+            this.pulse_back_input_device_label = pbById.label
+            await this.saveSetting('pulse_back_input_device_label', pbById.label)
+          }
+        } else if (this.pulse_back_input_device_label) {
+          const pbByLabel = this.allInputDevices.find(d => d.label === this.pulse_back_input_device_label)
+          if (pbByLabel) {
+            this.pulse_back_input_device = pbByLabel.deviceId
+            await this.saveSetting('pulse_back_input_device', pbByLabel.deviceId)
+          }
+        }
       }
+
       return this.allInputDevices
     },
     /**
@@ -1087,9 +1187,14 @@ export const useSettingsStore = defineStore('settings', {
       return this.virtualCableInstalled
     },
     /**
-     * Save the selected microphone device ID
+     * Save the selected microphone device ID (and label for cross-origin/update resilience)
      */
     async saveMicrophoneDevice(deviceId: string): Promise<boolean> {
+      const matched = this.allInputDevices.find(d => d.deviceId === deviceId)
+      if (matched?.label) {
+        this.selectedMicrophoneLabel = matched.label
+        await this.saveSetting('selectedMicrophoneLabel', matched.label)
+      }
       return this.saveSetting('selectedMicrophoneId', deviceId)
     },
     /**
@@ -1117,11 +1222,19 @@ export const useSettingsStore = defineStore('settings', {
       return this.saveSetting('pulse_back_muted', !this.pulse_back_muted)
     },
     /**
-     * Save the Pulse Back input device ID
+     * Save the Pulse Back input device ID (and label for cross-origin/update resilience)
      */
     async savePulseBackInputDevice(deviceId: string | null): Promise<boolean> {
       const normalized = deviceId && deviceId.length > 0 ? deviceId : null
       this.pulse_back_input_device = normalized
+      if (normalized) {
+        const matched = this.allInputDevices.find(d => d.deviceId === normalized)
+        this.pulse_back_input_device_label = matched?.label ?? null
+        await this.saveSetting('pulse_back_input_device_label', matched?.label ?? '')
+      } else {
+        this.pulse_back_input_device_label = null
+        await this.saveSetting('pulse_back_input_device_label', '')
+      }
       return this.saveSetting('pulse_back_input_device', normalized ?? '')
     },
     /**

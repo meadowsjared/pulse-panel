@@ -69,4 +69,5 @@ export interface LabelActive {
 export interface OutputDeviceSetting {
   deviceId: string
   volume: number
+  label?: string
 }
